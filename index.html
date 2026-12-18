@@ -10393,7 +10393,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
     }
     known = records(data);
     loadOK = true;
-    cconst rows = visible();
+    const rows = visible();
     const next = rows.find(n=>n.id===selected) || rows[0];
     const same = next && selected===next.id && beforeValue===JSON.stringify(next);
     selected = next?.id || null;
