@@ -2712,6 +2712,21 @@ html.dark-mode .tf1523-dialog{background:#1b3049;color:#f5f8ff}html.dark-mode .t
 .tf1524-undo{position:fixed;bottom:24px;right:24px;z-index:10025;display:flex;align-items:center;gap:12px;background:#142c49;color:#fff;padding:13px 16px;border-radius:10px;box-shadow:0 10px 35px rgba(0,0,0,.3);max-width:calc(100vw - 30px)}
 
 </style>
+<style>
+html:not(.tf-auth-ok) body > :not(#tfAuthGate){display:none!important}
+html.tf-auth-ok #tfAuthGate{display:none!important}
+#tfAuthGate{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#112640;padding:20px;font-family:Inter,system-ui,sans-serif}
+#tfAuthGate .tf-auth-card{width:min(440px,100%);padding:36px;border-radius:18px;background:#fff;color:#172b49;box-shadow:0 18px 70px #0003}
+#tfAuthGate h1{font-size:32px;margin:0 0 8px;letter-spacing:-1px}
+#tfAuthGate p{font-size:14px;line-height:1.5;margin:12px 0 22px;color:#64748b}
+#tfAuthGate button{width:100%;border:0;border-radius:9px;padding:13px;font:600 14px Inter,system-ui,sans-serif;background:#1477ee;color:#fff;cursor:pointer}
+#tfAuthGate button:disabled{opacity:.55;cursor:wait}
+#tfAuthGate #tfAuthRetry{margin-top:10px;background:#edf3fa;color:#172b49}
+#tfAuthGate #tfAuthExit{margin-top:10px;background:transparent;color:#172b49}
+#tfAuthGate #tfAuthMessage{min-height:42px;margin:16px 0 0;font-size:13px}
+#tfAuthSignOut{border:1px solid #dce6ef;border-radius:8px;padding:8px 12px;background:#edf3fa;color:#172b49;cursor:pointer;white-space:nowrap}
+#nbSignIn,#nbSignOut{display:none!important}
+</style>
 </head>
 <body>
 
@@ -3622,10 +3637,21 @@ html.dark-mode .tf1523-dialog{background:#1b3049;color:#f5f8ff}html.dark-mode .t
   <div class="modal" id="gcalModal"></div>
 </div>
 
-<!-- Firebase SDK -->
+<!-- TaskFlow secure workspace entry -->
+<div id="tfAuthGate" role="dialog" aria-modal="true" aria-labelledby="tfAuthTitle">
+  <div class="tf-auth-card">
+    <h1 id="tfAuthTitle">TaskFlow</h1>
+    <p>Sign in to your daily workspace to access your tasks, projects and notebook.</p>
+    <button id="tfAuthLogin" disabled>Sign in with Google</button>
+    <button id="tfAuthRetry" type="button" hidden>Retry connection</button>
+    <button id="tfAuthExit" type="button" hidden>Sign out</button>
+    <p id="tfAuthMessage" role="status" aria-live="polite">Checking your session…</p>
+  </div>
+</div>
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
   import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+  import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyBtYJl5MEMlHgnJk_O67Q2U5fD20cic448",
@@ -3636,32 +3662,151 @@ html.dark-mode .tf1523-dialog{background:#1b3049;color:#f5f8ff}html.dark-mode .t
     appId: "1:725240848138:web:e2052e135754786f8124f3"
   };
 
-  try {
-    const fbApp = initializeApp(firebaseConfig);
-    const db    = getFirestore(fbApp);
+  const login = document.getElementById('tfAuthLogin');
+  const retry = document.getElementById('tfAuthRetry');
+  const exit = document.getElementById('tfAuthExit');
+  const message = document.getElementById('tfAuthMessage');
+  const gate = document.documentElement;
+  const setMessage = (text) => { message.textContent = text; };
+  const fbApp = initializeApp(firebaseConfig);
+  const db = getFirestore(fbApp);
+  const auth = getAuth(fbApp);
+  const taskDoc = doc(db, 'taskflow', 'franco');
+  let serverLoaded = false, active = 0, writesInFlight = 0;
+  let sessionUid = null;
+  const owner = () => !!sessionUid && auth.currentUser?.uid === sessionUid;
 
-    window._fbReady = true;
-    window._fbSaveDoc = async (data) => {
-      await setDoc(doc(db, 'taskflow', 'franco'), data);
-    };
-    window._fbListen = (callback) => {
-      return onSnapshot(doc(db, 'taskflow', 'franco'), callback);
-    };
-
-      /* Signal to the main script that Firebase is ready */
-    window._fbReady = true;
-    // Try dispatching event multiple ways to ensure it's caught
-    const dispatch = () => window.dispatchEvent(new Event('firebase-ready'));
-    if(document.readyState === 'loading'){
-      document.addEventListener('DOMContentLoaded', dispatch);
-    } else {
-      dispatch();
-      setTimeout(dispatch, 100);
-      setTimeout(dispatch, 500);
-    }
-  } catch(e) {
-    console.warn('Firebase init failed:', e);
+  function resetTaskSync() {
+    active++;
+    sessionUid = null;
+    serverLoaded = false;
+    gate.classList.remove('tf-auth-ok');
+    if (window._fbUnsub) window._fbUnsub();
+    window._fbUnsub = null;
+    window._fbReady = false;
+    window._fbListen = null;
+    window._fbSaveDoc = null;
+    _fbListening = false;
+    _fbStartupDone = false;
+    clearTimeout(_fbSaveTimer);
+    clearTimeout(window._archiveSaveTimer);
   }
+
+  login.onclick = async () => {
+    login.disabled = true;
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      await signInWithPopup(auth, provider);
+    } catch(e) {
+      setMessage('Google sign-in failed. ' + (e.code || 'Try again.'));
+    } finally {
+      if (!owner()) login.disabled = false;
+    }
+  };
+  retry.onclick = () => location.reload();
+  exit.onclick = async () => {
+    try { await signOut(auth); }
+    catch(e) { setMessage('Sign-out failed. Try again.'); }
+  };
+
+  const headerSignOut = document.createElement('button');
+  headerSignOut.id = 'tfAuthSignOut';
+  headerSignOut.type = 'button';
+  headerSignOut.textContent = 'Sign out';
+  document.getElementById('forceSyncBtn')?.after(headerSignOut);
+  headerSignOut.onclick = async () => {
+    const status = document.getElementById('tf144CloudStatus')?.textContent || '';
+    if (writesInFlight || /pending|sync failed|offline|awaiting/i.test(status)) {
+      alert('Wait for task sync or export your backup before signing out.');
+      return;
+    }
+    const notebookExit = document.getElementById('nbSignOut');
+    if (typeof notebookExit?.onclick === 'function') {
+      notebookExit.click(); // existing Notebook handler blocks sign-out while edits are pending
+      return;
+    }
+    try { await signOut(auth); }
+    catch(e) { alert('Sign-out failed. Try again.'); }
+  };
+
+  onAuthStateChanged(auth, user => {
+    resetTaskSync();
+    login.hidden = false;
+    login.disabled = false;
+    retry.hidden = true;
+    exit.hidden = true;
+    if (!user) {
+      setMessage('Sign in with your Google account.');
+      return;
+    }
+    sessionUid = user.uid;
+
+    login.hidden = true;
+    exit.hidden = false;
+    retry.hidden = false;
+    setMessage('Signed in. Loading your saved workspace…');
+    window._fbReady = true;
+    const authSession = active;
+    window._fbSaveDoc = async data => {
+      if (!owner() || active !== authSession || !serverLoaded) {
+        throw Error('Cloud task data has not been verified.');
+      }
+      writesInFlight++;
+      try { await setDoc(taskDoc, data, {merge:true}); }
+      finally { writesInFlight--; }
+    };
+    window._fbListen = callback => {
+      serverLoaded = false;
+      return onSnapshot(taskDoc, {includeMetadataChanges:true}, snapshot => {
+        if (authSession !== active || !owner()) return;
+        if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+        if (!snapshot.exists()) {
+          serverLoaded = false;
+          gate.classList.remove('tf-auth-ok');
+          setMessage('Existing cloud data was not found. No local data has been uploaded.');
+          tf144SetCloudStatus('☁ Cloud data missing','error');
+          return;
+        }
+        try {
+          const remote = snapshot.data();
+          if (typeof remote.tasks !== 'string' || !Array.isArray(JSON.parse(remote.tasks))) {
+            throw Error('Invalid cloud task data');
+          }
+          if (typeof remote.archives === 'string') {
+            const archives = JSON.parse(remote.archives);
+            if (!Array.isArray(archives)) throw Error('Invalid archive data');
+            _archives = archives;
+            localStorage.setItem('tf_archives', JSON.stringify(archives));
+          }
+          callback(snapshot);
+          serverLoaded = true;
+          gate.classList.add('tf-auth-ok');
+        } catch(e) {
+          serverLoaded = false;
+          gate.classList.remove('tf-auth-ok');
+          setMessage('Workspace could not be loaded safely. Your existing data was not overwritten in the cloud.');
+          tf144SetCloudStatus('☁ Load failed','error');
+          console.error('TaskFlow snapshot error:', e);
+        }
+      }, error => {
+        if (active !== authSession) return;
+        serverLoaded = false;
+        _fbListening = false;
+        _fbStartupDone = false;
+        gate.classList.remove('tf-auth-ok');
+        setMessage(error.code === 'permission-denied' ? 'This Google account is not authorized to access this workspace.' : 'Cloud access failed: ' + (error.code || 'unknown error'));
+        tf144SetCloudStatus('☁ Access denied or offline','error');
+      });
+    };
+    window.dispatchEvent(new Event('firebase-ready'));
+    startFirebaseSync();
+  }, error => {
+    resetTaskSync();
+    login.disabled = false;
+    retry.hidden = false;
+    setMessage('Authentication unavailable. ' + (error.code || 'Try again.'));
+  });
 </script>
 
 <script>
@@ -10244,7 +10389,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
 
 </script>
 
-<!-- TaskFlow Notebook v1.7.0 (integrated) -->
+<!-- TaskFlow Notebook v1.8.0 (integrated) -->
 <script>
 /**
  * TaskFlow Notebook add-on v1.7.0
@@ -10301,7 +10446,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
   function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
   function renderFolders(){const host=$('nbFolders');host.replaceChildren();const items=[{id:'all',name:'All notes',icon:'▤'},{id:'pinned',name:'Pinned',icon:'☆'},...data.folders.map(f=>({...f,icon:'▱'})),{id:'trash',name:'Trash',icon:'♲'}];for(const f of items){const b=el('button','nb-folder'+(f.id===folder?' active':''));b.type='button';b.append(el('span','',f.icon),el('span','',f.name));const count=data.notes.filter(n=>f.id==='trash'?n.trashed:!n.trashed&&(f.id==='all'||(f.id==='pinned'?n.pinned:n.folder===f.id))).length;b.append(el('small','',count));b.onclick=()=>{folder=f.id;search='';$('nbSearch').value='';selected=null;render()};host.append(b)}$('nbRenameFolder').hidden=!data.folders.some(f=>f.id===folder)}
   function renderList(){const rows=visible();$('nbListTitle').textContent=search?'Search results':folder==='all'?'All notes':folder==='pinned'?'Pinned':folder==='trash'?'Trash':name(folder);$('nbCount').textContent=rows.length;const host=$('nbList');host.replaceChildren();if(!rows.length)host.append(el('p','nb-small',search?'No matching notes.':'No notes here yet.'));for(const n of rows){const b=el('button','nb-note'+(selected===n.id?' active':''));b.type='button';b.append(el('strong','',(n.pinned?'☆ ':'')+(n.title.trim()||'Untitled note')),el('small','',date(n.updated)),el('span','',plain(n.body).trim()||'Empty note'));b.onclick=()=>{selected=n.id;renderList();renderEditor()};host.append(b)}}
-  function renderEditor(){const n=note();$('nbEditor').hidden=!n;$('nbEmpty').hidden=!!n;if(!n){if(!loadOK)$('nbEmpty').querySelector('span').textContent='Notebook storage could not be read. No saved data has been overwritten.';return;}$('nbTitle').value=n.title;$('nbBody').innerHTML=safeHTML(n.body);$('nbBody').contentEditable=String(!n.trashed);$('nbTitle').readOnly=n.trashed;$('nbMove').disabled=n.trashed;$('nbMove').replaceChildren(...data.folders.map(f=>{const o=el('option','',f.name);o.value=f.id;return o}));$('nbMove').value=n.folder;$('nbEdited').textContent='Edited '+date(n.updated);$('nbPin').textContent=n.pinned?'Unpin':'Pin';$('nbPin').hidden=n.trashed;$('nbTrash').hidden=n.trashed;$('nbRestore').hidden=!n.trashed;$('nbTools').hidden=n.trashed;$('nbTask').hidden=n.trashed;status(saveOK?'Saved on this device':'Not saved — export your notes');selection=null}
+  function renderEditor(){const n=note();$('nbEditor').hidden=!n;$('nbEmpty').hidden=!!n;if(!n){$('nbEmpty').querySelector('span').textContent=loadOK?'Capture an idea, meeting note or to-do list.':'Notebook storage could not be read. No saved data has been overwritten.';return;}$('nbTitle').value=n.title;$('nbBody').innerHTML=safeHTML(n.body);$('nbBody').contentEditable=String(!n.trashed);$('nbTitle').readOnly=n.trashed;$('nbMove').disabled=n.trashed;$('nbMove').replaceChildren(...data.folders.map(f=>{const o=el('option','',f.name);o.value=f.id;return o}));$('nbMove').value=n.folder;$('nbEdited').textContent='Edited '+date(n.updated);$('nbPin').textContent=n.pinned?'Unpin':'Pin';$('nbPin').hidden=n.trashed;$('nbTrash').hidden=n.trashed;$('nbRestore').hidden=!n.trashed;$('nbTools').hidden=n.trashed;$('nbTask').hidden=n.trashed;status(saveOK?'Saved on this device':'Not saved — export your notes');selection=null}
   function render(){if(!selected||!visible().some(n=>n.id===selected))selected=visible()[0]?.id||null;renderFolders();renderList();renderEditor();cloudStatus()}
   function update(){const n=note();if(!n||n.trashed)return;n.title=$('nbTitle').value;n.body=safeHTML($('nbBody').innerHTML);n.updated=now();persist();renderList();$('nbEdited').textContent='Edited '+date(n.updated)}
   function create(){if(cloudUser&&!cloudReady)return alert('Wait for cloud notes to load.');if(!loadOK){alert('Notebook storage could not be loaded. Export any recoverable notes before continuing.');return}if(!data.folders.some(f=>f.id===folder))folder=data.folders[0].id;search='';$('nbSearch').value='';const n={id:uid(),folder,title:'',body:'',updated:now(),pinned:false,trashed:false};data.notes.unshift(n);selected=n.id;persist();render();$('nbTitle').focus()}
@@ -10625,7 +10770,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
       });
       quick.after(button);
     }
-    window.TaskFlowNotebook = Object.freeze({ version: '1.7.0', open: openNotebook, newNote: () => { if (openNotebook()) tfNB.create(); } });
+    window.TaskFlowNotebook = Object.freeze({ version: '1.8.0', open: openNotebook, newNote: () => { if (openNotebook()) tfNB.create(); } });
     return true;
   }
   if (document.readyState === 'loading') {
