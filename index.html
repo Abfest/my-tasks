@@ -2674,6 +2674,43 @@ html.dark-mode #pane-calendar .tf1519-chip.green{background:#1f4b43;color:#b6e6c
 #pane-calendar .tf1516-left-row.tf1521-complete{opacity:.62;}
 #pane-calendar .tf1516-right-row.tf1521-complete .tf1516-bar{background:#8b9caf;box-shadow:none;}
 #pane-calendar .tf1516-left-row.tf1521-context{opacity:.75;}
+
+/* Sprint 1.5.23: dependency management, intentionally no automatic rescheduling */
+#pane-calendar .tf1523-row-link{background:transparent;border:1px solid var(--tfcal-rule,#dbe3ee);color:var(--tfcal-muted,#64748b);border-radius:5px;padding:1px 5px;flex:0 0 auto;cursor:pointer;font-size:11px}
+#pane-calendar .tf1523-row-link:hover,#pane-calendar .tf1523-row-link.has-links{color:#1769bf;border-color:#7aaee9;background:rgba(51,127,204,.08)}
+#pane-calendar .tf1523-arrows{position:absolute;left:0;top:0;pointer-events:none;z-index:6;overflow:visible}
+.tf1523-veil{position:fixed;inset:0;background:rgba(12,28,48,.55);z-index:1300;display:flex;align-items:center;justify-content:center;padding:18px}
+.tf1523-dialog{background:#fff;color:#20324c;width:min(590px,96vw);max-height:85vh;overflow-y:auto;border-radius:15px;padding:22px;box-shadow:0 20px 65px rgba(0,0,0,.25)}
+.tf1523-dialog h3{font-size:19px;margin:0 0 8px}.tf1523-dialog p{font-size:12px;color:#687a94;line-height:1.5;margin-bottom:12px}
+.tf1523-choices{display:grid;gap:7px;max-height:280px;overflow:auto;padding:4px 0}
+.tf1523-choice{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #dde5ee;border-radius:8px;cursor:pointer;font-size:13px}
+.tf1523-choice:has(input:checked){border-color:#4893dc;background:#edf6ff}
+.tf1523-choice input{width:17px;height:17px;accent-color:#246bb3}
+.tf1523-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.tf1523-buttons button{border:1px solid #dbe3ed;border-radius:8px;padding:9px 14px;cursor:pointer;background:white;color:#263b58}
+.tf1523-buttons button.primary{background:#246fbd;border-color:#246fbd;color:white}
+html.dark-mode .tf1523-dialog{background:#1b3049;color:#f5f8ff}html.dark-mode .tf1523-dialog p{color:#b1c0d4}html.dark-mode .tf1523-choice{border-color:#47617d}html.dark-mode .tf1523-choice:has(input:checked){background:#244d70}
+
+
+/* Sprint 1.5.24 — Interactive Gantt, safe preview, unchanged Reset width */
+#pane-calendar .tf1516-bar.tf1524-draggable{cursor:grab;touch-action:pan-y;user-select:none;overflow:visible}
+#pane-calendar .tf1516-bar.tf1524-draggable:active{cursor:grabbing}
+#pane-calendar .tf1524-handle{position:absolute;top:0;bottom:0;width:9px;z-index:4;cursor:ew-resize;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);opacity:0;transition:opacity .1s}
+#pane-calendar .tf1524-handle.start{left:0;border-radius:4px 0 0 4px}
+#pane-calendar .tf1524-handle.end{right:0;border-radius:0 4px 4px 0}
+#pane-calendar .tf1516-bar.tf1524-draggable:hover .tf1524-handle,#pane-calendar .tf1516-bar.tf1524-draggable:focus-visible .tf1524-handle{opacity:1}
+#pane-calendar .tf1516-bar.tf1524-dragging{outline:2px dashed #fbbf24;outline-offset:2px;filter:brightness(1.17);z-index:12;opacity:.85;transition:none;box-shadow:0 0 0 4px rgba(251,191,36,.12)}
+.tf1524-veil{position:fixed;inset:0;z-index:10020;background:rgba(8,20,37,.68);display:flex;align-items:center;justify-content:center;padding:20px}
+.tf1524-dialog{width:min(520px,96vw);max-height:85vh;overflow:auto;background:var(--tfcal-surface,#fff);color:var(--tfcal-text,#1f3856);border:1px solid var(--tfcal-rule-subtle,#dce5ef);border-radius:16px;box-shadow:0 22px 80px rgba(0,0,0,.32);padding:24px}
+.tf1524-dialog h3{font-size:18px;margin-bottom:8px}.tf1524-dialog p{font-size:13px;margin:8px 0;line-height:1.55}
+.tf1524-dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.tf1524-dates>div{padding:12px;background:var(--tfcal-surface-soft,#eef4fa);border-radius:9px}.tf1524-dates small{display:block;opacity:.7;margin-bottom:6px}
+.tf1524-conflicts{border-left:4px solid #e59b36;background:rgba(245,158,11,.13);padding:11px 13px;border-radius:6px;margin:12px 0;color:inherit}
+.tf1524-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.tf1524-actions button,.tf1524-undo button{border:1px solid #9ab0c8;background:transparent;color:inherit;border-radius:8px;padding:9px 15px;font-weight:700;cursor:pointer}
+.tf1524-actions button.primary,.tf1524-undo button{background:#2879d7;color:#fff;border-color:#2879d7}
+.tf1524-undo{position:fixed;bottom:24px;right:24px;z-index:10025;display:flex;align-items:center;gap:12px;background:#142c49;color:#fff;padding:13px 16px;border-radius:10px;box-shadow:0 10px 35px rgba(0,0,0,.3);max-width:calc(100vw - 30px)}
+
 </style>
 </head>
 <body>
@@ -2778,15 +2815,15 @@ html.dark-mode #pane-calendar .tf1519-chip.green{background:#1f4b43;color:#b6e6c
       <button class="tf-action" onclick="switchTab('tasks',document.querySelectorAll('.ntab')[1])">View all tasks →</button>
     </div>
     <div class="tf-card">
-      <div class="tf-card-head"><h3>▦ Upcoming Agenda</h3><button class="tf-action" onclick="switchTab('weekly',document.querySelectorAll('.ntab')[3])">View Calendar</button></div>
+      <div class="tf-card-head"><h3>▦ Upcoming Agenda</h3><button class="tf-action" onclick="switchTab('calendar',document.querySelectorAll('.ntab')[2])">View Calendar</button></div>
       <div id="tfAgenda"></div>
     </div>
     <div class="tf-card">
       <h3>ϟ Quick Actions</h3>
       <div class="tf-quick-grid">
         <button onclick="openAddTask()">☑<br><br>Add Task</button>
-        <button onclick="switchTab('planner',document.querySelectorAll('.ntab')[6])">▣<br><br>Planner</button>
-        <button onclick="switchTab('ai',document.querySelectorAll('.ntab')[7])">✦<br><br>AI Assistant</button>
+        <button onclick="switchTab('planner',document.querySelectorAll('.ntab')[4])">▣<br><br>Planner</button>
+        <button onclick="switchTab('ai',document.querySelectorAll('.ntab')[5])">✦<br><br>AI Assistant</button>
         <button onclick="downloadTaskFlowBackup()">⇩<br><br>Backup</button>
       </div>
       <p class="tf-muted" style="margin-top:15px">Existing tools remain available in the sidebar.</p>
@@ -2917,7 +2954,7 @@ html.dark-mode #pane-calendar .tf1519-chip.green{background:#1f4b43;color:#b6e6c
     <div class="tf1518-project-bar">
       <div class="tf1518-project-icon" aria-hidden="true">▣</div>
       <div class="tf1518-project-overview">
-        <div class="tf1518-eyebrow">PROJECT WORKSPACE <span class="tf1518-ver">SPRINT 1.5.20</span></div>
+        <div class="tf1518-eyebrow">PROJECT WORKSPACE <span class="tf1518-ver">SPRINT 1.5.23</span></div>
         <div class="tf1518-title-line"><h2 id="tf1518ProjectTitle">All Projects</h2><span id="tf1518ModeChip" class="tf1518-mode-chip">Modern planning</span></div>
         <p id="tf1518ProjectDescription">Manage tasks and schedules in one connected workspace.</p>
       </div>
@@ -2938,7 +2975,7 @@ html.dark-mode #pane-calendar .tf1519-chip.green{background:#1f4b43;color:#b6e6c
     <div class="tf1518-help" id="tf1518Help" hidden>
       <strong>Planning without the complexity</strong>
       <p>Use Advanced Columns for duration and completion. Drag the divider between the task table and timeline to resize. Create a project in Advanced Planning mode to mark it for future dependency and baseline features.</p>
-      <p><strong>Not yet available:</strong> dependency calculations, automatic scheduling, critical path and approved baselines. Editing dates does not move any other task.</p>
+      <p><strong>Not yet available:</strong> automatic rescheduling, critical path and approved baselines. Editing dates does not move any other task.</p>
     </div>
   <!-- Sprint 1.5.19: unified planning split workspace -->
   <div class="tf1519-planning-layout" id="tf1519Layout">
@@ -2970,6 +3007,7 @@ html.dark-mode #pane-calendar .tf1519-chip.green{background:#1f4b43;color:#b6e6c
       </select>
       <button type="button" class="gantt-zoom-btn tf1517-toggle" id="tf1517FieldsButton" onclick="tf1517ToggleFields()" aria-pressed="false" title="Show or hide advanced scheduling columns">⚙ Advanced columns</button>
       <button type="button" class="gantt-zoom-btn" onclick="tf1517ResetWidth()" title="Reset task table width">↔ Reset width</button>
+      <button type="button" class="gantt-zoom-btn" id="tf1523DepsButton" onclick="tf1523OpenSelected()" title="Manage predecessor links for selected Timeline activity">⑂ Dependencies</button>
       <!-- Today button -->
       <button class="gantt-zoom-btn" onclick="ganttScrollToToday()">📅 Today</button>
       <!-- Legend -->
@@ -9890,7 +9928,7 @@ function renderSchedule(){
   left+=`<div class="tf1516-left-row ${rowClass}"><span class="tf1516-number">${escText(r.number)}</span><span class="tf1516-name ${r.kind==='child'?'child':''}" title="${title}">${toggle}<button type="button" data-open-parent="${parentId}" class="tf1516-name-link" title="Open ${name}">${r.kind==='parent'?(r.project?'▣ ':'☑ '):'↳ '}${name}</button>${r.kind==='parent'&&r.parent.advancedPlanning?'<span class="tf1517-plan-label" title="Advanced planning enabled">PRO</span>':''}</span><span class="tf1517-advanced-field">${daysDuration??'—'}</span><span class="tf1517-date-cell"><input aria-label="Start date for ${name}" type="date" data-tf1517-date="startDate" data-parent="${parentId}" data-child="${r.kind==='child'?escText(String(r.id)) : ''}" value="${tf1517RawDate(r,'startDate')}" /></span><span class="tf1517-date-cell"><input aria-label="Finish date for ${name}" type="date" data-tf1517-date="dueDate" data-parent="${parentId}" data-child="${r.kind==='child'?escText(String(r.id)) : ''}" value="${tf1517RawDate(r,'dueDate')}" /></span><span class="tf1516-percent tf1517-advanced-field"><span class="tf1516-progress-meter"><i style="width:${r.percent}%"></i></span>${r.percent}%</span></div>`;
   let bar='';if(a&&b){const x=tf1516DayIndex(a,min)*dayW,w=Math.max(dayW,daysDuration*dayW),isMilestone=daysDuration===1&&r.kind==='child';
    if(isMilestone){bar=`<span class="tf1516-milestone" style="left:${x+dayW/2-6}px" title="${title}"></span>`;}
-   else{const cl=[r.project?'project':'',r.done?'done':'',!r.done&&r.kind==='parent'&&isOverdue(r.parent)?'late':''].filter(Boolean).join(' ');bar=`<button type="button" class="tf1516-bar ${cl}" data-open-parent="${parentId}" title="${title}" style="left:${x}px;width:${w}px"><i style="width:${r.percent}%"></i><span>${w>92?name:''}</span></button>`;}
+   else{const cl=[r.project?'project':'',r.done?'done':'',!r.done&&r.kind==='parent'&&isOverdue(r.parent)?'late':''].filter(Boolean).join(' ');bar=`<button type="button" class="tf1516-bar ${cl} tf1524-draggable" data-open-parent="${parentId}" data-tf1524-parent="${parentId}" data-tf1524-child="${r.kind==='child'?escText(String(r.id)):''}" data-tf1524-start="${tf1516KeyLocal(a)}" data-tf1524-end="${tf1516KeyLocal(b)}" data-tf1524-dayw="${dayW}" title="Drag to move • drag handles to resize • ${title}" style="left:${x}px;width:${w}px"><i style="width:${r.percent}%"></i><span>${w>92?name:''}</span><b class="tf1524-handle start" data-tf1524-mode="start" title="Resize start date"></b><b class="tf1524-handle end" data-tf1524-mode="end" title="Resize finish date"></b></button>`;}
   }
   right+=`<div class="tf1516-right-row ${r.done?'tf1521-complete':''}" style="--tf1516-step:${7*dayW}px">${bar}</div>`;
  });
@@ -9912,7 +9950,7 @@ function renderSchedule(){
 
 }
 /* Delegated click handling keeps task IDs as data, not interpolated JS code. */
-document.addEventListener('click',e=>{const root=e.target.closest('#ganttInner');if(!root)return;const toggle=e.target.closest('[data-toggle-project]');if(toggle){e.stopPropagation();tf1516Toggle(toggle.dataset.toggleProject);return;}const open=e.target.closest('[data-open-parent]');if(open)openTaskDetail(Number(open.dataset.openParent));});
+document.addEventListener('click',e=>{const root=e.target.closest('#ganttInner');if(!root)return;const toggle=e.target.closest('[data-toggle-project]');if(toggle){e.stopPropagation();tf1516Toggle(toggle.dataset.toggleProject);return;}const open=e.target.closest('[data-open-parent]');if(open){if(window.tf1524SuppressClick){e.preventDefault();e.stopPropagation();return;}openTaskDetail(Number(open.dataset.openParent));}});
 function ganttScrollToToday(){tf15CalendarToday();}
 
 
@@ -9936,7 +9974,11 @@ document.addEventListener('change',e=>{
  const other=input.dataset.tf1517Date==='startDate'?'dueDate':'startDate';
  const otherValue=target[other];
  if(value&&otherValue&&(input.dataset.tf1517Date==='startDate'?value>otherValue:value<otherValue)){
-   input.value=old;toast('Start cannot be after finish. Adjust the other date first.','warn');return;
+   const previousOther=otherValue;
+   target[other]=value;
+   target[input.dataset.tf1517Date]=value;
+   parent.synced=false;
+   save();refreshActive();toast('Both schedule dates adjusted to keep a valid range.','ok');return;
  }
  if(value===old)return;
  target[input.dataset.tf1517Date]=value;
@@ -10029,6 +10071,325 @@ function tf1519RenderInspector(){
 // Keep inspector synchronized after table redraws and task edits.
 const tf1519OldRenderSchedule=renderSchedule;
 renderSchedule=function(){tf1519OldRenderSchedule();if(tf1519SelectedTask!==null)tf1519RenderInspector();};
+
+
+/* Sprint 1.5.23 — Finish-to-Start predecessor links. No date mutation. */
+let tf1523Selected=null;
+function tf1523Key(t,st){return st?'s:'+String(t.id)+':'+String(st.id):'t:'+String(t.id);}
+function tf1523Node(key){
+ if(typeof key!=='string')return null;
+ if(key.startsWith('t:')){const t=tasks.find(x=>tf1523Key(x)===key);return t?{key,record:t,parent:t,title:t.title||'Untitled task',child:false}:null;}
+ if(key.startsWith('s:')){for(const t of tasks){const st=(t.subtasks||[]).find(x=>tf1523Key(t,x)===key);if(st)return {key,record:st,parent:t,title:st.title||'Untitled subtask',child:true};}}
+ return null;
+}
+function tf1523Peers(node){
+ if(node.child)return (node.parent.subtasks||[]).map(st=>tf1523Node(tf1523Key(node.parent,st))).filter(Boolean);
+ return tasks.map(t=>tf1523Node(tf1523Key(t))).filter(Boolean);
+}
+function tf1523AncestorsReach(from,want,seen=new Set()){
+ if(from===want)return true;
+ if(seen.has(from))return false;
+ seen.add(from);
+ const n=tf1523Node(from);
+ return !!n && (Array.isArray(n.record.predecessorIds)?n.record.predecessorIds:[]).some(id=>tf1523AncestorsReach(id,want,seen));
+}
+function tf1523Open(key){
+ const node=tf1523Node(key);if(!node)return toast('Activity no longer exists','warn');
+ tf1523Selected=key;
+ document.getElementById('tf1523Modal')?.remove();
+ const choices=tf1523Peers(node).filter(n=>n.key!==key);
+ const selected=Array.isArray(node.record.predecessorIds)?node.record.predecessorIds:[];
+ const veil=document.createElement('div');veil.className='tf1523-veil';veil.id='tf1523Modal';veil.setAttribute('role','presentation');
+ veil.innerHTML=`<div class="tf1523-dialog" role="dialog" aria-modal="true" aria-label="Finish-to-Start dependencies"><h3>Task predecessors</h3><p><strong>${esc(node.title)}</strong></p><p>Choose activities that must finish before this one starts (Finish-to-Start). ${node.child?'Only subtasks in the same project are listed.':'Only top-level tasks and projects are listed.'} Dates will not move automatically.</p><div class="tf1523-choices">${choices.length?choices.map(n=>`<label class="tf1523-choice"><input type="checkbox" data-tf1523-predecessor="${esc(n.key)}" ${selected.includes(n.key)?'checked':''}><span>${esc(n.title)}</span></label>`).join(''):'<p>No eligible predecessor activities yet.</p>'}</div><div class="tf1523-buttons"><button type="button" onclick="tf1523Close()">Cancel</button><button type="button" class="primary" onclick="tf1523Save()">Save predecessors</button></div></div>`;
+ veil.addEventListener('click',e=>{if(e.target===veil)tf1523Close()});document.body.appendChild(veil);
+ veil.querySelector('input,button')?.focus();
+}
+function tf1523OpenSelected(){
+ if(tf1523Selected&&tf1523Node(tf1523Selected))return tf1523Open(tf1523Selected);
+ if(tf1519SelectedTask!==null)return tf1523Open('t:'+String(tf1519SelectedTask));
+ toast('Select an activity in Timeline, then choose Dependencies','warn');
+}
+function tf1523Close(){document.getElementById('tf1523Modal')?.remove();}
+function tf1523Save(){
+ const node=tf1523Node(tf1523Selected),modal=document.getElementById('tf1523Modal');if(!node||!modal)return;
+ const picked=[...modal.querySelectorAll('[data-tf1523-predecessor]:checked')].map(e=>e.dataset.tf1523Predecessor);
+ for(const key of picked){
+  if(key===node.key||!tf1523Peers(node).some(x=>x.key===key))return toast('Invalid predecessor','warn');
+  if(tf1523AncestorsReach(key,node.key))return toast('Circular dependency prevented. Choose another predecessor.','warn');
+ }
+ node.record.predecessorIds=picked;
+ node.parent.synced=false;
+ save();renderSchedule();tf1523Close();toast('Predecessors saved. Task dates unchanged.','ok');
+}
+function tf1523Decorate(){
+ const sheet=document.querySelector('#ganttInner .tf1516-sheet');if(!sheet)return;
+ const left=sheet.querySelector('.tf1516-left'),right=sheet.querySelector('.tf1516-right');if(!left||!right)return;
+ const leftRows=[...left.querySelectorAll('.tf1516-left-row')],rightRows=[...right.querySelectorAll('.tf1516-right-row')];
+ const visible=[];
+ for(let i=0;i<leftRows.length;i++){
+  const row=leftRows[i],name=row.querySelector('.tf1516-name'),input=row.querySelector('[data-tf1517-date]');
+  if(!name||!input)continue;
+  const parent=tasks.find(t=>String(t.id)===input.dataset.parent);if(!parent)continue;
+  const sub=input.dataset.child?(parent.subtasks||[]).find(st=>String(st.id)===input.dataset.child):null;
+  const node=tf1523Node(tf1523Key(parent,sub));if(!node)continue;
+  const btn=document.createElement('button');btn.type='button';btn.className='tf1523-row-link'+((node.record.predecessorIds||[]).length?' has-links':'');
+  btn.textContent='⑂'+((node.record.predecessorIds||[]).length||'');btn.title='Edit predecessors';btn.setAttribute('aria-label','Edit predecessors for '+node.title);
+  btn.addEventListener('click',e=>{e.stopPropagation();tf1523Open(node.key)});name.appendChild(btn);
+  visible.push({key:node.key,row:i,record:node.record,bar:rightRows[i]?.querySelector('.tf1516-bar,.tf1516-milestone')});
+ }
+ const byKey=new Map(visible.map(v=>[v.key,v]));
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('class','tf1523-arrows');svg.setAttribute('width',String(right.offsetWidth||right.style.width.replace('px','')));svg.setAttribute('height',String(62+rightRows.length*42));svg.setAttribute('aria-label','Visible Finish-to-Start dependency arrows');
+ const defs=document.createElementNS(NS,'defs'),marker=document.createElementNS(NS,'marker');marker.setAttribute('id','tf1523-arrowhead');marker.setAttribute('viewBox','0 0 10 10');marker.setAttribute('refX','9');marker.setAttribute('refY','5');marker.setAttribute('markerWidth','6');marker.setAttribute('markerHeight','6');marker.setAttribute('orient','auto-start-reverse');const tip=document.createElementNS(NS,'path');tip.setAttribute('d','M 0 0 L 10 5 L 0 10 z');tip.setAttribute('fill','#687fa6');marker.appendChild(tip);defs.appendChild(marker);svg.appendChild(defs);
+ for(const target of visible){
+  for(const pre of (target.record.predecessorIds||[])){
+   const source=byKey.get(pre);if(!source?.bar||!target.bar)continue;
+   const x1=source.bar.offsetLeft+source.bar.offsetWidth, y1=62+source.row*42+21;
+   const x2=target.bar.offsetLeft,y2=62+target.row*42+21;
+   const bend=x1+Math.max(13,Math.min(28,(x2-x1)/2));
+   const p=document.createElementNS(NS,'path');p.setAttribute('d',`M ${x1} ${y1} L ${bend} ${y1} L ${bend} ${y2} L ${x2-3} ${y2}`);p.setAttribute('fill','none');p.setAttribute('stroke','#687fa6');p.setAttribute('stroke-width','1.6');p.setAttribute('marker-end','url(#tf1523-arrowhead)');svg.appendChild(p);
+  }
+ }
+ right.appendChild(svg);
+}
+const tf1523OriginalRender=renderSchedule;
+renderSchedule=function(){tf1523OriginalRender();tf1523Decorate();};
+document.addEventListener('click',e=>{const root=e.target.closest('#ganttInner');if(!root)return;const input=e.target.closest('[data-tf1517-date]');if(!input)return;const parent=tasks.find(t=>String(t.id)===input.dataset.parent);if(parent)tf1523Selected=tf1523Key(parent,input.dataset.child?(parent.subtasks||[]).find(st=>String(st.id)===input.dataset.child):null);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1523Close();});
+
+
+/* Sprint 1.5.24 — Interactive, non-destructive Gantt scheduling. */
+window.tf1524SuppressClick=false;
+let tf1524Drag=null,tf1524Pending=null,tf1524Undo=null;
+function tf1524ISO(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:null;}
+function tf1524Date(s){if(!tf1524ISO(s))return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12);}
+function tf1524Shift(s,days){const d=tf1524Date(s);if(!d)return null;d.setDate(d.getDate()+days);return tf1516KeyLocal(d);}
+function tf1524Activity(parent,child){const p=tasks.find(t=>String(t.id)===String(parent));if(!p)return null;const r=child?(p.subtasks||[]).find(t=>String(t.id)===String(child)):p;return r?{parent:p,record:r,key:tf1523Key(p,child?r:null)}:null;}
+function tf1524Conflicts(activity,start,end){
+ const issues=[];
+ for(const key of (activity.record.predecessorIds||[])){
+  const pre=tf1523Node(key);if(!pre)continue;
+  const preEnd=pre.record.dueDate||(!pre.child?tf1516RecordRange(pre.record).end&&tf1516KeyLocal(tf1516RecordRange(pre.record).end):'');
+  if(preEnd&&start<=preEnd)issues.push('Starts before predecessor finishes: '+(pre.title||'Task')+' ('+preEnd+').');
+ }
+ const successors=[];
+ for(const p of tasks){const arr=[p,...(p.subtasks||[])];for(const r of arr){if((r.predecessorIds||[]).includes(activity.key))successors.push({r,name:r.title||'Task'});}}
+ for(const s of successors){if(s.r.startDate&&s.r.startDate<=end)issues.push('Finishes on or after successor starts: '+s.name+' ('+s.r.startDate+').');}
+ return issues;
+}
+function tf1524Close(){document.getElementById('tf1524Modal')?.remove();tf1524Pending=null;}
+function tf1524Preview(activity,start,end,mode){
+ if(!activity||!start||!end||start>end)return;
+ tf1524Pending={key:activity.key,start,end,mode};
+ const issues=tf1524Conflicts(activity,start,end);
+ document.getElementById('tf1524Modal')?.remove();
+ const veil=document.createElement('div');veil.className='tf1524-veil';veil.id='tf1524Modal';
+ veil.innerHTML=`<div class="tf1524-dialog" role="dialog" aria-modal="true" aria-label="Review schedule change"><h3>Review schedule change</h3><p><strong>${esc(activity.record.title||'Untitled activity')}</strong></p><p>${mode==='move'?'Move task (duration preserved)':mode==='start'?'Change task start date':'Change task finish date'}. No records change until you confirm.</p><div class="tf1524-dates"><div><small>Start date</small><strong>${esc(start)}</strong></div><div><small>Finish date</small><strong>${esc(end)}</strong></div></div>${issues.length?`<div class="tf1524-conflicts"><strong>Dependency warning</strong>${issues.map(v=>`<p>⚠ ${esc(v)}</p>`).join('')}<p>This action does not reschedule linked tasks.</p></div>`:'<p>✓ No Finish-to-Start conflicts detected among linked activities.</p>'}<div class="tf1524-actions"><button type="button" onclick="tf1524Close()">Cancel</button><button type="button" class="primary" onclick="tf1524Confirm()">Save dates</button></div></div>`;
+ veil.addEventListener('click',e=>{if(e.target===veil)tf1524Close()});document.body.appendChild(veil);veil.querySelector('button')?.focus();
+}
+function tf1524Confirm(){
+ const request=tf1524Pending,activity=request&&tf1523Node(request.key);if(!activity)return tf1524Close();
+ const {start,end}=request;
+ if(start>end)return toast('Invalid schedule range','warn');
+ const old={startDate:activity.record.startDate||'',dueDate:activity.record.dueDate||''};
+ if(old.startDate===start&&old.dueDate===end)return tf1524Close();
+ activity.record.startDate=start;activity.record.dueDate=end;activity.parent.synced=false;
+ tf1524Undo={key:activity.key,old};tf1524Close();save();refreshActive();tf1524ShowUndo();
+}
+function tf1524ShowUndo(){
+ document.getElementById('tf1524Undo')?.remove();const el=document.createElement('div');el.id='tf1524Undo';el.className='tf1524-undo';el.innerHTML='<span>Schedule updated</span><button type="button" onclick="tf1524Revert()">Undo</button><button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>';document.body.appendChild(el);
+}
+function tf1524Revert(){
+ const u=tf1524Undo;tf1524Undo=null;document.getElementById('tf1524Undo')?.remove();if(!u)return;
+ const activity=tf1523Node(u.key);if(!activity)return toast('Activity no longer exists','warn');
+ activity.record.startDate=u.old.startDate;activity.record.dueDate=u.old.dueDate;activity.parent.synced=false;save();refreshActive();toast('Schedule change undone','ok');
+}
+document.addEventListener('pointerdown',e=>{
+ const bar=e.target.closest('#ganttInner .tf1524-draggable');if(!bar||e.button!==0||tf1517Drag)return;
+ const activity=tf1524Activity(bar.dataset.tf1524Parent,bar.dataset.tf1524Child);if(!activity)return;
+ const start=bar.dataset.tf1524Start,end=bar.dataset.tf1524End,dayW=Number(bar.dataset.tf1524Dayw)||28;
+ const mode=e.target.closest('[data-tf1524-mode]')?.dataset.tf1524Mode||'move';
+ tf1524Drag={bar,activity,start,end,mode,dayW,pointerId:e.pointerId,x:e.clientX,delta:0,moved:false,left:parseFloat(bar.style.left)||0,width:parseFloat(bar.style.width)||dayW};
+ e.preventDefault();e.stopPropagation();
+});
+document.addEventListener('pointermove',e=>{
+ const d=tf1524Drag;if(!d||e.pointerId!==d.pointerId)return;
+ const raw=Math.round((e.clientX-d.x)/d.dayW);
+ if(!d.moved&&Math.abs(e.clientX-d.x)<5)return;
+ d.moved=true;
+ const duration=tf1516DayIndex(tf1524Date(d.end),tf1524Date(d.start));
+ const delta=d.mode==='start'?Math.min(raw,duration):d.mode==='end'?Math.max(raw,-duration):raw;
+ d.delta=delta;
+ d.bar.classList.add('tf1524-dragging');
+ if(d.mode==='move')d.bar.style.left=(d.left+delta*d.dayW)+'px';
+ else if(d.mode==='start'){d.bar.style.left=(d.left+delta*d.dayW)+'px';d.bar.style.width=Math.max(d.dayW,d.width-delta*d.dayW)+'px';}
+ else d.bar.style.width=Math.max(d.dayW,d.width+delta*d.dayW)+'px';
+ e.preventDefault();
+});
+function tf1524FinishDrag(e){
+ const d=tf1524Drag;if(!d||e.pointerId!==d.pointerId)return;
+ tf1524Drag=null;
+ if(!d.moved)return;
+ // Do not open the task inspector from the click generated by a drag.
+ window.tf1524SuppressClick=true;
+ setTimeout(()=>{window.tf1524SuppressClick=false;},180);
+ d.bar.classList.remove('tf1524-dragging');d.bar.style.left=d.left+'px';d.bar.style.width=d.width+'px';
+ if(!d.delta)return;
+ const start=d.mode==='end'?d.start:tf1524Shift(d.start,d.delta);
+ const end=d.mode==='start'?d.end:tf1524Shift(d.end,d.delta);
+ tf1524Preview(d.activity,start,end,d.mode);
+}
+document.addEventListener('pointerup',tf1524FinishDrag);
+document.addEventListener('pointercancel',e=>{const d=tf1524Drag;if(!d||e.pointerId!==d.pointerId)return;tf1524Drag=null;d.bar.classList.remove('tf1524-dragging');d.bar.style.left=d.left+'px';d.bar.style.width=d.width+'px';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
+
+</script>
+
+<!-- TaskFlow Notebook v1.6.0 (integrated) -->
+<script>
+/**
+ * TaskFlow Notebook add-on v1.6.0
+ * Place this file beside the existing TaskFlow index.html.
+ * Load once after the existing app scripts and before </body>.
+ * No external dependencies or Firebase schema changes.
+ */
+(function () {
+  'use strict';
+  if (document.getElementById('pane-notebook') || window.TaskFlowNotebook) return;
+  const css = "/* TaskFlow Notebook 1.6.0 */\n#pane-notebook{--nb-bg:#fff;--nb-ink:#172b49;--nb-muted:#687c95;--nb-line:#e2e9f2;--nb-hover:#f1f5fa;--nb-selected:#e2efff;--nb-primary:#1477ee;color:var(--nb-ink)}\nhtml.dark-mode #pane-notebook{--nb-bg:#101e31;--nb-ink:#e5edf8;--nb-muted:#9bb0cc;--nb-line:#293c55;--nb-hover:#182c45;--nb-selected:#203e64;--nb-primary:#5fa8ff}\n#pane-notebook button,#pane-notebook input,#pane-notebook select{font:inherit;color:inherit}\n#pane-notebook button{cursor:pointer}#pane-notebook button:focus-visible,#pane-notebook input:focus-visible,#pane-notebook select:focus-visible{outline:2px solid var(--nb-primary);outline-offset:2px}\n.nb-header{display:flex;align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap}.nb-header h1{font-size:25px;margin-right:auto;letter-spacing:-.65px}\n.nb-btn,.nb-search,.nb-select{border:1px solid var(--nb-line);background:var(--nb-bg);border-radius:8px;padding:9px 11px;font-size:13px!important}\n.nb-btn:hover{background:var(--nb-hover)}.nb-btn.primary{background:#1477ee;color:white!important;border-color:#1477ee;font-weight:650;white-space:nowrap}.nb-btn.primary:hover{background:#0965d1}\n.nb-search{width:min(280px,100%);min-width:120px}.nb-layout{display:grid;grid-template-columns: minmax(140px, .85fr) minmax(190px,1.15fr) minmax(0,3.5fr);min-height:570px;min-height:max(570px,calc(100dvh - 240px));border:1px solid var(--nb-line);border-radius:13px;overflow:hidden;background:var(--nb-bg)}\n.nb-folders,.nb-notes{min-width:0;border-right:1px solid var(--nb-line);padding:15px 10px;overflow:auto}.nb-colhead{font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 4px 12px}.nb-colhead .nb-btn{padding:3px 8px}\n.nb-folder,.nb-note{width:100%;text-align:left;background:none;border:0;display:block;padding:10px;border-radius:7px;font-size:13px!important;overflow-wrap:anywhere}\n.nb-folder{display:flex;align-items:center;gap:8px;margin:3px 0}.nb-folder span:first-child{color:var(--nb-muted);font-size:16px}.nb-folder:hover,.nb-note:hover{background:var(--nb-hover)}.nb-folder.active,.nb-note.active{background:var(--nb-selected);font-weight:600}\n.nb-folder small{margin-left:auto;color:var(--nb-muted);font-weight:400}.nb-note{border-bottom:1px solid var(--nb-line);margin:3px 0;padding:12px 10px;font-weight:400!important}.nb-note strong,.nb-note small,.nb-note span{display:block}.nb-note strong{font-size:13px}.nb-note small{font-size:11px;color:var(--nb-muted);margin:6px 0}.nb-note span{font-size:12px;color:var(--nb-muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.nb-editor{min-width:0;display:flex;flex-direction:column;padding:20px 24px}.nb-editor[hidden],.nb-empty[hidden],.nb-btn[hidden],.nb-tools[hidden]{display:none!important}.nb-title{font-size:26px!important;letter-spacing:-.5px;font-weight:700!important;width:100%;border:none;background:transparent;outline:none;padding:5px 0}.nb-meta{font-size:12px;color:var(--nb-muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:7px 0 16px}\n.nb-meta .nb-select{padding:5px 8px}.nb-tools{display:flex;gap:4px;flex-wrap:wrap;padding:7px;border:1px solid var(--nb-line);border-radius:8px;background:var(--nb-hover)}.nb-tools button{border:0;background:transparent;border-radius:5px;font-size:13px!important;padding:7px 8px;min-width:30px}.nb-tools button:hover{background:var(--nb-selected)}\n.nb-body{font-size:15px;line-height:1.7;min-height:300px;flex:1;outline:none;padding:19px 2px;overflow-wrap:anywhere}.nb-body:empty:before{content:'Start writing your note…';color:var(--nb-muted);pointer-events:none}.nb-body h1,.nb-body h2{font-size:21px;margin:14px 0 7px}.nb-body h3{font-size:17px;margin:10px 0 6px}.nb-body ul,.nb-body ol{margin-left:24px}.nb-body input[type=checkbox]{margin-right:7px;accent-color:#1477ee}.nb-body a{color:var(--nb-primary)}\n.nb-bottom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--nb-line);padding-top:12px;font-size:12px;color:var(--nb-muted)}.nb-bottom .nb-status{margin-right:auto}.nb-empty{display:grid;place-content:center;text-align:center;padding:35px;color:var(--nb-muted);gap:12px}.nb-empty strong{color:var(--nb-ink);font-size:19px}.nb-layout.focus{grid-template-columns:minmax(0,1fr)}.nb-layout.focus .nb-folders,.nb-layout.focus .nb-notes{display:none}.nb-small{font-size:11px;color:var(--nb-muted);margin:10px 4px;line-height:1.5}.nb-folder-controls{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.nb-folder-controls .nb-btn{font-size:11px!important;padding:6px}\n@media(max-width:1100px){.nb-layout{grid-template-columns:145px 190px minmax(0,1fr)}.nb-editor{padding:15px}.nb-title{font-size:22px!important}}\n@media(max-width:900px){.nb-layout{grid-template-columns:1fr 1fr;min-height:0}.nb-editor,.nb-empty{grid-column:1/-1;border-top:1px solid var(--nb-line)}.nb-folders,.nb-notes{max-height:260px}.nb-layout.focus .nb-editor,.nb-layout.focus .nb-empty{grid-column:1/-1}.nb-header{gap:7px}.nb-search{flex:1}.nb-body{min-height:280px}}\n@media(max-width:480px){.nb-header h1{width:100%}.nb-search{width:130px}.nb-editor{padding:13px}.nb-layout{grid-template-columns:42% 58%}.nb-folder,.nb-note{padding:8px 6px}.nb-notes,.nb-folders{padding:10px 5px}.nb-colhead{font-size:13px}.nb-btn{padding:8px}.nb-bottom .nb-status{width:100%}}\n\n.nav .ntab[data-tfnb-after]{order:2}.nav .ntab[data-tfnb-tab]{order:1}\n";
+  const markup = "<div class=\"pane\" id=\"pane-notebook\">\n  <div class=\"nb-header\"><h1>Notebook</h1><input class=\"nb-search\" id=\"nbSearch\" type=\"search\" placeholder=\"Search notes…\" aria-label=\"Search all notes\"><button class=\"nb-btn\" id=\"nbFocus\" type=\"button\">Focus mode</button><button class=\"nb-btn primary\" id=\"nbNew\" type=\"button\">+ New note</button></div>\n  <div class=\"nb-layout\" id=\"nbLayout\">\n    <aside class=\"nb-folders\"><div class=\"nb-colhead\">Notebooks <button class=\"nb-btn\" id=\"nbAddFolder\" type=\"button\" title=\"New notebook\" aria-label=\"New notebook\">+</button></div><div id=\"nbFolders\"></div><div class=\"nb-folder-controls\"><button class=\"nb-btn\" id=\"nbRenameFolder\" type=\"button\">Rename</button><button class=\"nb-btn\" id=\"nbExport\" type=\"button\">Export notes</button><button class=\"nb-btn\" id=\"nbImport\" type=\"button\">Import notes</button><input type=\"file\" id=\"nbImportFile\" accept=\".json,application/json\" hidden></div><p class=\"nb-small\">Notes are saved in this browser only. Export notes for backup.</p></aside>\n    <section class=\"nb-notes\"><div class=\"nb-colhead\"><span id=\"nbListTitle\">All notes</span><span id=\"nbCount\" class=\"nb-small\"></span></div><div id=\"nbList\"></div></section>\n    <section class=\"nb-empty\" id=\"nbEmpty\"><strong>Your notebook is ready</strong><span>Capture an idea, meeting note or to-do list.</span><button type=\"button\" class=\"nb-btn primary\" id=\"nbEmptyNew\">+ New note</button></section>\n    <section class=\"nb-editor\" id=\"nbEditor\" hidden><input id=\"nbTitle\" class=\"nb-title\" aria-label=\"Note title\" placeholder=\"Untitled note\" maxlength=\"180\"><div class=\"nb-meta\"><select class=\"nb-select\" id=\"nbMove\" aria-label=\"Move note to notebook\"></select><span id=\"nbEdited\"></span><button class=\"nb-btn\" id=\"nbPin\" type=\"button\">Pin</button><button class=\"nb-btn\" id=\"nbTrash\" type=\"button\">Move to trash</button><button class=\"nb-btn\" id=\"nbRestore\" type=\"button\" hidden>Restore note</button></div>\n      <div class=\"nb-tools\" id=\"nbTools\" role=\"toolbar\" aria-label=\"Text formatting\"><button data-cmd=\"bold\" type=\"button\" title=\"Bold\"><b>B</b></button><button data-cmd=\"italic\" type=\"button\" title=\"Italic\"><i>I</i></button><button data-cmd=\"underline\" type=\"button\" title=\"Underline\"><u>U</u></button><button data-cmd=\"formatBlock\" data-value=\"h2\" type=\"button\" title=\"Heading\">H2</button><button data-cmd=\"formatBlock\" data-value=\"p\" type=\"button\" title=\"Paragraph\">¶</button><button data-cmd=\"insertUnorderedList\" type=\"button\" title=\"Bullet list\">• List</button><button data-cmd=\"insertOrderedList\" type=\"button\" title=\"Numbered list\">1. List</button><button data-cmd=\"checklist\" type=\"button\" title=\"Checklist\">☑ Checklist</button><button data-cmd=\"createLink\" type=\"button\" title=\"Insert link\">Link</button><button data-cmd=\"removeFormat\" type=\"button\" title=\"Clear formatting\">Clear</button></div>\n      <div id=\"nbBody\" class=\"nb-body\" contenteditable=\"true\" role=\"textbox\" aria-multiline=\"true\" aria-label=\"Note content\" spellcheck=\"true\"></div>\n      <div class=\"nb-bottom\"><span class=\"nb-status\" id=\"nbStatus\" role=\"status\">Saved on this device</span><button class=\"nb-btn\" id=\"nbTask\" type=\"button\">↗ Create TaskFlow task</button></div>\n    </section>\n  </div>\n</div>\n";
+  let installed = false;
+  let tab;
+  let pane;
+  const tfNB = (() => {
+  const key='tf160_notebook', builtins=[['quick','Quick notes'],['work','Work'],['personal','Personal'],['sqs','SQS Projects'],['learning','Learning'],['journal','Journal']];
+  const $=id=>document.getElementById(id), now=()=>new Date().toISOString(), uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+  const empty=()=>({version:1,folders:builtins.map(([id,name])=>({id,name})),notes:[]});
+  const safeHTML=html=>{
+    const parsed=new DOMParser().parseFromString(String(html||''),'text/html'), root=document.createElement('div'), allowed=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H1','H2','H3','UL','OL','LI','A','INPUT','SPAN','BLOCKQUOTE']);
+    function copy(n,parent){
+      if(n.nodeType===3){parent.append(document.createTextNode(n.textContent));return}
+      if(n.nodeType!==1)return;
+      if(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH','TEMPLATE'].includes(n.tagName))return;
+      if(!allowed.has(n.tagName)){[...n.childNodes].forEach(c=>copy(c,parent));return}
+      if(n.tagName==='INPUT'&&n.getAttribute('type')!=='checkbox')return;
+      const e=document.createElement(n.tagName.toLowerCase());
+      if(n.tagName==='INPUT'){e.type='checkbox';e.setAttribute('aria-label','Checklist item');e.setAttribute('contenteditable','false');if(n.hasAttribute('checked'))e.setAttribute('checked','')}
+      if(n.tagName==='A'){try{const u=new URL(n.getAttribute('href'));if(['http:','https:','mailto:'].includes(u.protocol)){e.href=u.href;e.rel='noopener noreferrer';e.target='_blank'}}catch{}}
+      [...n.childNodes].forEach(c=>copy(c,e));parent.append(e);
+    }
+    [...parsed.body.childNodes].forEach(n=>copy(n,root));return root.innerHTML;
+  };
+  const plain=html=>{const e=document.createElement('div');e.innerHTML=safeHTML(html);return e.textContent||''};
+  const validID=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(s);
+  function normalize(x){
+    if(!x||x.version!==1||!Array.isArray(x.folders)||!Array.isArray(x.notes))throw Error('Unsupported notebook backup');
+    const folders=[], ids=new Set(['all','trash','pinned']);
+    for(const f of x.folders){if(!f||!validID(f.id)||ids.has(f.id)||typeof f.name!=='string'||!f.name.trim())continue;ids.add(f.id);folders.push({id:f.id,name:f.name.trim().slice(0,80)})}
+    if(!folders.length)folders.push(...empty().folders);
+    const noteIDs=new Set(), notes=[];
+    for(const n of x.notes){if(!n||!validID(n.id)||noteIDs.has(n.id))continue;noteIDs.add(n.id);notes.push({id:n.id,folder:folders.some(f=>f.id===n.folder)?n.folder:folders[0].id,title:String(n.title||'').slice(0,180),body:safeHTML(n.body),updated:!isNaN(Date.parse(n.updated))?n.updated:now(),pinned:!!n.pinned,trashed:!!n.trashed})}
+    return {version:1,folders,notes};
+  }
+  let data=empty(), loadOK=true;
+  try{const raw=localStorage.getItem(key);if(raw)data=normalize(JSON.parse(raw))}catch(e){loadOK=false}
+  let folder='all', selected=null, initialized=false, selection=null, search='', saveOK=loadOK;
+  function persist(){if(!loadOK){saveOK=false;status('Existing notebook data could not be read; export or reload before saving');return false}try{localStorage.setItem(key,JSON.stringify(data));saveOK=true;status('Saved on this device');return true}catch(e){saveOK=false;status('Not saved — storage unavailable or full. Export your notes.');return false}}
+  function status(s){$('nbStatus').textContent=s}
+  const note=()=>data.notes.find(n=>n.id===selected), name=id=>data.folders.find(f=>f.id===id)?.name||'Notebook';
+  function visible(){const q=search.trim().toLowerCase();return data.notes.filter(n=>folder==='trash'?n.trashed:!n.trashed&&(q||folder==='all'||(folder==='pinned'?n.pinned:n.folder===folder))).filter(n=>!q||(n.title+' '+plain(n.body)+' '+name(n.folder)).toLowerCase().includes(q)).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updated.localeCompare(a.updated))}
+  const date=s=>new Date(s).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'});
+  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+  function renderFolders(){const host=$('nbFolders');host.replaceChildren();const items=[{id:'all',name:'All notes',icon:'▤'},{id:'pinned',name:'Pinned',icon:'☆'},...data.folders.map(f=>({...f,icon:'▱'})),{id:'trash',name:'Trash',icon:'♲'}];for(const f of items){const b=el('button','nb-folder'+(f.id===folder?' active':''));b.type='button';b.append(el('span','',f.icon),el('span','',f.name));const count=data.notes.filter(n=>f.id==='trash'?n.trashed:!n.trashed&&(f.id==='all'||(f.id==='pinned'?n.pinned:n.folder===f.id))).length;b.append(el('small','',count));b.onclick=()=>{folder=f.id;search='';$('nbSearch').value='';selected=null;render()};host.append(b)}$('nbRenameFolder').hidden=!data.folders.some(f=>f.id===folder)}
+  function renderList(){const rows=visible();$('nbListTitle').textContent=search?'Search results':folder==='all'?'All notes':folder==='pinned'?'Pinned':folder==='trash'?'Trash':name(folder);$('nbCount').textContent=rows.length;const host=$('nbList');host.replaceChildren();if(!rows.length)host.append(el('p','nb-small',search?'No matching notes.':'No notes here yet.'));for(const n of rows){const b=el('button','nb-note'+(selected===n.id?' active':''));b.type='button';b.append(el('strong','',(n.pinned?'☆ ':'')+(n.title.trim()||'Untitled note')),el('small','',date(n.updated)),el('span','',plain(n.body).trim()||'Empty note'));b.onclick=()=>{selected=n.id;renderList();renderEditor()};host.append(b)}}
+  function renderEditor(){const n=note();$('nbEditor').hidden=!n;$('nbEmpty').hidden=!!n;if(!n){if(!loadOK)$('nbEmpty').querySelector('span').textContent='Notebook storage could not be read. No saved data has been overwritten.';return;}$('nbTitle').value=n.title;$('nbBody').innerHTML=safeHTML(n.body);$('nbBody').contentEditable=String(!n.trashed);$('nbTitle').readOnly=n.trashed;$('nbMove').disabled=n.trashed;$('nbMove').replaceChildren(...data.folders.map(f=>{const o=el('option','',f.name);o.value=f.id;return o}));$('nbMove').value=n.folder;$('nbEdited').textContent='Edited '+date(n.updated);$('nbPin').textContent=n.pinned?'Unpin':'Pin';$('nbPin').hidden=n.trashed;$('nbTrash').hidden=n.trashed;$('nbRestore').hidden=!n.trashed;$('nbTools').hidden=n.trashed;$('nbTask').hidden=n.trashed;status(saveOK?'Saved on this device':'Not saved — export your notes');selection=null}
+  function render(){if(!selected||!visible().some(n=>n.id===selected))selected=visible()[0]?.id||null;renderFolders();renderList();renderEditor()}
+  function update(){const n=note();if(!n||n.trashed)return;n.title=$('nbTitle').value;n.body=safeHTML($('nbBody').innerHTML);n.updated=now();persist();renderList();$('nbEdited').textContent='Edited '+date(n.updated)}
+  function create(){if(!loadOK){alert('Notebook storage could not be loaded. Export any recoverable notes before continuing.');return}if(!data.folders.some(f=>f.id===folder))folder=data.folders[0].id;search='';$('nbSearch').value='';const n={id:uid(),folder,title:'',body:'',updated:now(),pinned:false,trashed:false};data.notes.unshift(n);selected=n.id;persist();render();$('nbTitle').focus()}
+  function addFolder(){if(!loadOK)return alert('Notebook storage is unreadable.');const s=prompt('Notebook name');if(!s?.trim())return;const v=s.trim().slice(0,80);if(data.folders.some(f=>f.name.toLowerCase()===v.toLowerCase()))return alert('That notebook already exists.');const f={id:uid(),name:v};data.folders.push(f);folder=f.id;selected=null;search='';$('nbSearch').value='';persist();render()}
+  function rename(){if(!loadOK)return alert('Notebook storage is unreadable.');const f=data.folders.find(f=>f.id===folder);if(!f)return;const s=prompt('Rename notebook',f.name);if(!s?.trim())return;const v=s.trim().slice(0,80);if(data.folders.some(x=>x!==f&&x.name.toLowerCase()===v.toLowerCase()))return alert('That notebook already exists.');f.name=v;persist();render()}
+  function format(b){const ed=$('nbBody');if(!note()||note().trashed)return;ed.focus();if(selection){const s=getSelection();s.removeAllRanges();s.addRange(selection)}else{const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+    const cmd=b.dataset.cmd,v=b.dataset.value||null;if(cmd==='checklist')document.execCommand('insertHTML',false,'<div><input type="checkbox" aria-label="Checklist item" contenteditable="false"> &nbsp;</div>');else if(cmd==='createLink'){const link=prompt('Enter a link (https://…)');if(!link)return;try{const u=new URL(link);if(!['http:','https:','mailto:'].includes(u.protocol))throw Error();document.execCommand('createLink',false,u.href)}catch{alert('Enter a valid web or email link.');return}}else document.execCommand(cmd,false,v);update()}
+  function exportNotes(){if(!loadOK){alert('Existing notebook storage is unreadable. No notebook backup was exported.');return}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='taskflow-notes-'+now().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  async function importNotes(file){try{if(!loadOK)throw Error('Existing notebook storage is unreadable');if(file.size>15*1024*1024)throw Error('Backup too large');const incoming=normalize(JSON.parse(await file.text()));if(!confirm('Merge '+incoming.notes.length+' notes? Existing notes will stay unchanged.'))return;for(const f of incoming.folders)if(!data.folders.some(x=>x.id===f.id))data.folders.push(f);const ids=new Set(data.notes.map(n=>n.id));for(const n of incoming.notes){if(ids.has(n.id))continue;data.notes.push(n);ids.add(n.id)}persist();render()}catch(e){alert('Could not import notes: '+e.message)}}
+  function toTask(){const n=note();if(!n)return;if(typeof window.openAddTask!=='function'||!$('fTitle')||!$('fNotes')||!$('tf142Advanced')){alert('Task creation is not available in this version of TaskFlow. Copy the note into a task manually.');return}const s=getSelection();const txt=s&&$('nbBody').contains(s.anchorNode)?s.toString().trim():(selection&&$('nbBody').contains(selection.commonAncestorContainer)?selection.toString().trim():'');if(!confirm('Create a TaskFlow task from this note? Review the task before saving; existing TaskFlow cloud sync may upload its contents.'))return;window.openAddTask();$('fTitle').value=(txt||n.title||'Follow up on note').slice(0,180);$('fNotes').value='From Notebook: '+(n.title||'Untitled note')+'\n\n'+(txt||plain(n.body));$('tf142Advanced').open=true;$('fTitle').focus()}
+  function init(){if(initialized){render();return}initialized=true;$('nbNew').onclick=$('nbEmptyNew').onclick=create;$('nbAddFolder').onclick=addFolder;$('nbRenameFolder').onclick=rename;$('nbSearch').oninput=e=>{search=e.target.value;selected=null;render()};$('nbTitle').oninput=$('nbBody').oninput=update;$('nbBody').addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));update()});$('nbBody').addEventListener('drop',e=>e.preventDefault());$('nbBody').addEventListener('change',e=>{if(e.target.type==='checkbox'){e.target.toggleAttribute('checked',e.target.checked);update()}});document.addEventListener('selectionchange',()=>{const s=getSelection();if(s?.rangeCount&&$('nbBody').contains(s.anchorNode)&&$('nbBody').contains(s.focusNode))selection=s.getRangeAt(0).cloneRange()});$('nbTools').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});$('nbTools').onclick=e=>{const b=e.target.closest('button');if(b)format(b)};$('nbMove').onchange=e=>{const n=note();if(!n)return;n.folder=e.target.value;n.updated=now();folder=n.folder;search='';$('nbSearch').value='';persist();render()};$('nbPin').onclick=()=>{const n=note();n.pinned=!n.pinned;persist();render()};$('nbTrash').onclick=()=>{const n=note();n.trashed=true;persist();selected=null;render()};$('nbRestore').onclick=()=>{const n=note();n.trashed=false;folder=n.folder;persist();render()};$('nbFocus').onclick=()=>{$('nbLayout').classList.toggle('focus');$('nbFocus').textContent=$('nbLayout').classList.contains('focus')?'Exit focus':'Focus mode'};$('nbExport').onclick=exportNotes;$('nbImport').onclick=()=>$('nbImportFile').click();$('nbImportFile').onchange=e=>{if(e.target.files[0])importNotes(e.target.files[0]);e.target.value=''};$('nbTask').onmousedown=e=>e.preventDefault();$('nbTask').onclick=toTask;window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{data=normalize(JSON.parse(e.newValue));if($('pane-notebook').classList.contains('on'))render()}catch{}}});render()}
+  return {init,create};
+})();
+
+
+  function openNotebook() {
+    if (!installed) return false;
+    document.querySelectorAll('.ntab').forEach(item => item.classList.remove('on'));
+    document.querySelectorAll('.pane').forEach(item => item.classList.remove('on'));
+    tab.classList.add('on');
+    pane.classList.add('on');
+    tfNB.init();
+    return true;
+  }
+
+  function install() {
+    if (installed || document.getElementById('pane-notebook')) return false;
+    const nav = document.querySelector('.nav');
+    const content = document.querySelector('.content');
+    if (!nav || !content || typeof window.switchTab !== 'function') {
+      console.warn('TaskFlow Notebook: compatible TaskFlow navigation was not detected; no changes applied.');
+      return false;
+    }
+    const tabs = [...nav.querySelectorAll('.ntab')];
+    const plannerIndex = tabs.findIndex(item => /planner/i.test(item.textContent.trim()));
+    const style = document.createElement('style');
+    style.id = 'tfnb-module-style';
+    style.textContent = css;
+    document.head.append(style);
+    const template = document.createElement('template');
+    template.innerHTML = markup.trim();
+    pane = template.content.firstElementChild;
+    content.append(pane);
+
+    // Append, not insert: original tab indexes remain unchanged.
+    tab = document.createElement('div');
+    tab.className = 'ntab';
+    tab.dataset.tfnbTab = '';
+    tab.setAttribute('role', 'button');
+    tab.tabIndex = 0;
+    tab.textContent = '▤ Notebook';
+    tab.addEventListener('click', openNotebook);
+    tab.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openNotebook();
+      }
+    });
+    nav.append(tab);
+    if (plannerIndex !== -1) {
+      tabs.slice(plannerIndex + 1).forEach(item => item.dataset.tfnbAfter = '');
+    }
+
+    // Existing switchTab hides every .pane and updates the nav selection.
+    // No existing TaskFlow navigation, task, calendar or Firebase methods are replaced.
+    installed = true;
+    const quick = document.querySelector('#pane-overview .tf-quick-grid');
+    if (quick && !document.getElementById('tfnbQuickCapture')) {
+      const button = document.createElement('button');
+      button.id = 'tfnbQuickCapture';
+      button.type = 'button';
+      button.className = 'tf-action';
+      button.style.marginTop = '12px';
+      button.textContent = '+ Quick note';
+      button.addEventListener('click', () => {
+        if (openNotebook()) tfNB.create();
+      });
+      quick.after(button);
+    }
+    window.TaskFlowNotebook = Object.freeze({ version: '1.6.0', open: openNotebook, newNote: () => { if (openNotebook()) tfNB.create(); } });
+    return true;
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install, { once: true });
+  } else {
+    install();
+  }
+}());
 
 </script>
 </body>
