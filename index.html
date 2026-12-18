@@ -10244,10 +10244,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
 
 </script>
 
-<!-- TaskFlow Notebook v1.6.0 (integrated) -->
+<!-- TaskFlow Notebook v1.7.0 (integrated) -->
 <script>
 /**
- * TaskFlow Notebook add-on v1.6.0
+ * TaskFlow Notebook add-on v1.7.0
  * Place this file beside the existing TaskFlow index.html.
  * Load once after the existing app scripts and before </body>.
  * No external dependencies or Firebase schema changes.
@@ -10255,8 +10255,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
 (function () {
   'use strict';
   if (document.getElementById('pane-notebook') || window.TaskFlowNotebook) return;
-  const css = "/* TaskFlow Notebook 1.6.0 */\n#pane-notebook{--nb-bg:#fff;--nb-ink:#172b49;--nb-muted:#687c95;--nb-line:#e2e9f2;--nb-hover:#f1f5fa;--nb-selected:#e2efff;--nb-primary:#1477ee;color:var(--nb-ink)}\nhtml.dark-mode #pane-notebook{--nb-bg:#101e31;--nb-ink:#e5edf8;--nb-muted:#9bb0cc;--nb-line:#293c55;--nb-hover:#182c45;--nb-selected:#203e64;--nb-primary:#5fa8ff}\n#pane-notebook button,#pane-notebook input,#pane-notebook select{font:inherit;color:inherit}\n#pane-notebook button{cursor:pointer}#pane-notebook button:focus-visible,#pane-notebook input:focus-visible,#pane-notebook select:focus-visible{outline:2px solid var(--nb-primary);outline-offset:2px}\n.nb-header{display:flex;align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap}.nb-header h1{font-size:25px;margin-right:auto;letter-spacing:-.65px}\n.nb-btn,.nb-search,.nb-select{border:1px solid var(--nb-line);background:var(--nb-bg);border-radius:8px;padding:9px 11px;font-size:13px!important}\n.nb-btn:hover{background:var(--nb-hover)}.nb-btn.primary{background:#1477ee;color:white!important;border-color:#1477ee;font-weight:650;white-space:nowrap}.nb-btn.primary:hover{background:#0965d1}\n.nb-search{width:min(280px,100%);min-width:120px}.nb-layout{display:grid;grid-template-columns: minmax(140px, .85fr) minmax(190px,1.15fr) minmax(0,3.5fr);min-height:570px;min-height:max(570px,calc(100dvh - 240px));border:1px solid var(--nb-line);border-radius:13px;overflow:hidden;background:var(--nb-bg)}\n.nb-folders,.nb-notes{min-width:0;border-right:1px solid var(--nb-line);padding:15px 10px;overflow:auto}.nb-colhead{font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 4px 12px}.nb-colhead .nb-btn{padding:3px 8px}\n.nb-folder,.nb-note{width:100%;text-align:left;background:none;border:0;display:block;padding:10px;border-radius:7px;font-size:13px!important;overflow-wrap:anywhere}\n.nb-folder{display:flex;align-items:center;gap:8px;margin:3px 0}.nb-folder span:first-child{color:var(--nb-muted);font-size:16px}.nb-folder:hover,.nb-note:hover{background:var(--nb-hover)}.nb-folder.active,.nb-note.active{background:var(--nb-selected);font-weight:600}\n.nb-folder small{margin-left:auto;color:var(--nb-muted);font-weight:400}.nb-note{border-bottom:1px solid var(--nb-line);margin:3px 0;padding:12px 10px;font-weight:400!important}.nb-note strong,.nb-note small,.nb-note span{display:block}.nb-note strong{font-size:13px}.nb-note small{font-size:11px;color:var(--nb-muted);margin:6px 0}.nb-note span{font-size:12px;color:var(--nb-muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.nb-editor{min-width:0;display:flex;flex-direction:column;padding:20px 24px}.nb-editor[hidden],.nb-empty[hidden],.nb-btn[hidden],.nb-tools[hidden]{display:none!important}.nb-title{font-size:26px!important;letter-spacing:-.5px;font-weight:700!important;width:100%;border:none;background:transparent;outline:none;padding:5px 0}.nb-meta{font-size:12px;color:var(--nb-muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:7px 0 16px}\n.nb-meta .nb-select{padding:5px 8px}.nb-tools{display:flex;gap:4px;flex-wrap:wrap;padding:7px;border:1px solid var(--nb-line);border-radius:8px;background:var(--nb-hover)}.nb-tools button{border:0;background:transparent;border-radius:5px;font-size:13px!important;padding:7px 8px;min-width:30px}.nb-tools button:hover{background:var(--nb-selected)}\n.nb-body{font-size:15px;line-height:1.7;min-height:300px;flex:1;outline:none;padding:19px 2px;overflow-wrap:anywhere}.nb-body:empty:before{content:'Start writing your note…';color:var(--nb-muted);pointer-events:none}.nb-body h1,.nb-body h2{font-size:21px;margin:14px 0 7px}.nb-body h3{font-size:17px;margin:10px 0 6px}.nb-body ul,.nb-body ol{margin-left:24px}.nb-body input[type=checkbox]{margin-right:7px;accent-color:#1477ee}.nb-body a{color:var(--nb-primary)}\n.nb-bottom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--nb-line);padding-top:12px;font-size:12px;color:var(--nb-muted)}.nb-bottom .nb-status{margin-right:auto}.nb-empty{display:grid;place-content:center;text-align:center;padding:35px;color:var(--nb-muted);gap:12px}.nb-empty strong{color:var(--nb-ink);font-size:19px}.nb-layout.focus{grid-template-columns:minmax(0,1fr)}.nb-layout.focus .nb-folders,.nb-layout.focus .nb-notes{display:none}.nb-small{font-size:11px;color:var(--nb-muted);margin:10px 4px;line-height:1.5}.nb-folder-controls{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.nb-folder-controls .nb-btn{font-size:11px!important;padding:6px}\n@media(max-width:1100px){.nb-layout{grid-template-columns:145px 190px minmax(0,1fr)}.nb-editor{padding:15px}.nb-title{font-size:22px!important}}\n@media(max-width:900px){.nb-layout{grid-template-columns:1fr 1fr;min-height:0}.nb-editor,.nb-empty{grid-column:1/-1;border-top:1px solid var(--nb-line)}.nb-folders,.nb-notes{max-height:260px}.nb-layout.focus .nb-editor,.nb-layout.focus .nb-empty{grid-column:1/-1}.nb-header{gap:7px}.nb-search{flex:1}.nb-body{min-height:280px}}\n@media(max-width:480px){.nb-header h1{width:100%}.nb-search{width:130px}.nb-editor{padding:13px}.nb-layout{grid-template-columns:42% 58%}.nb-folder,.nb-note{padding:8px 6px}.nb-notes,.nb-folders{padding:10px 5px}.nb-colhead{font-size:13px}.nb-btn{padding:8px}.nb-bottom .nb-status{width:100%}}\n\n.nav .ntab[data-tfnb-after]{order:2}.nav .ntab[data-tfnb-tab]{order:1}\n";
-  const markup = "<div class=\"pane\" id=\"pane-notebook\">\n  <div class=\"nb-header\"><h1>Notebook</h1><input class=\"nb-search\" id=\"nbSearch\" type=\"search\" placeholder=\"Search notes…\" aria-label=\"Search all notes\"><button class=\"nb-btn\" id=\"nbFocus\" type=\"button\">Focus mode</button><button class=\"nb-btn primary\" id=\"nbNew\" type=\"button\">+ New note</button></div>\n  <div class=\"nb-layout\" id=\"nbLayout\">\n    <aside class=\"nb-folders\"><div class=\"nb-colhead\">Notebooks <button class=\"nb-btn\" id=\"nbAddFolder\" type=\"button\" title=\"New notebook\" aria-label=\"New notebook\">+</button></div><div id=\"nbFolders\"></div><div class=\"nb-folder-controls\"><button class=\"nb-btn\" id=\"nbRenameFolder\" type=\"button\">Rename</button><button class=\"nb-btn\" id=\"nbExport\" type=\"button\">Export notes</button><button class=\"nb-btn\" id=\"nbImport\" type=\"button\">Import notes</button><input type=\"file\" id=\"nbImportFile\" accept=\".json,application/json\" hidden></div><p class=\"nb-small\">Notes are saved in this browser only. Export notes for backup.</p></aside>\n    <section class=\"nb-notes\"><div class=\"nb-colhead\"><span id=\"nbListTitle\">All notes</span><span id=\"nbCount\" class=\"nb-small\"></span></div><div id=\"nbList\"></div></section>\n    <section class=\"nb-empty\" id=\"nbEmpty\"><strong>Your notebook is ready</strong><span>Capture an idea, meeting note or to-do list.</span><button type=\"button\" class=\"nb-btn primary\" id=\"nbEmptyNew\">+ New note</button></section>\n    <section class=\"nb-editor\" id=\"nbEditor\" hidden><input id=\"nbTitle\" class=\"nb-title\" aria-label=\"Note title\" placeholder=\"Untitled note\" maxlength=\"180\"><div class=\"nb-meta\"><select class=\"nb-select\" id=\"nbMove\" aria-label=\"Move note to notebook\"></select><span id=\"nbEdited\"></span><button class=\"nb-btn\" id=\"nbPin\" type=\"button\">Pin</button><button class=\"nb-btn\" id=\"nbTrash\" type=\"button\">Move to trash</button><button class=\"nb-btn\" id=\"nbRestore\" type=\"button\" hidden>Restore note</button></div>\n      <div class=\"nb-tools\" id=\"nbTools\" role=\"toolbar\" aria-label=\"Text formatting\"><button data-cmd=\"bold\" type=\"button\" title=\"Bold\"><b>B</b></button><button data-cmd=\"italic\" type=\"button\" title=\"Italic\"><i>I</i></button><button data-cmd=\"underline\" type=\"button\" title=\"Underline\"><u>U</u></button><button data-cmd=\"formatBlock\" data-value=\"h2\" type=\"button\" title=\"Heading\">H2</button><button data-cmd=\"formatBlock\" data-value=\"p\" type=\"button\" title=\"Paragraph\">¶</button><button data-cmd=\"insertUnorderedList\" type=\"button\" title=\"Bullet list\">• List</button><button data-cmd=\"insertOrderedList\" type=\"button\" title=\"Numbered list\">1. List</button><button data-cmd=\"checklist\" type=\"button\" title=\"Checklist\">☑ Checklist</button><button data-cmd=\"createLink\" type=\"button\" title=\"Insert link\">Link</button><button data-cmd=\"removeFormat\" type=\"button\" title=\"Clear formatting\">Clear</button></div>\n      <div id=\"nbBody\" class=\"nb-body\" contenteditable=\"true\" role=\"textbox\" aria-multiline=\"true\" aria-label=\"Note content\" spellcheck=\"true\"></div>\n      <div class=\"nb-bottom\"><span class=\"nb-status\" id=\"nbStatus\" role=\"status\">Saved on this device</span><button class=\"nb-btn\" id=\"nbTask\" type=\"button\">↗ Create TaskFlow task</button></div>\n    </section>\n  </div>\n</div>\n";
+  const css = "/* TaskFlow Notebook 1.6.0 */\n#pane-notebook{--nb-bg:#fff;--nb-ink:#172b49;--nb-muted:#687c95;--nb-line:#e2e9f2;--nb-hover:#f1f5fa;--nb-selected:#e2efff;--nb-primary:#1477ee;color:var(--nb-ink)}\nhtml.dark-mode #pane-notebook{--nb-bg:#101e31;--nb-ink:#e5edf8;--nb-muted:#9bb0cc;--nb-line:#293c55;--nb-hover:#182c45;--nb-selected:#203e64;--nb-primary:#5fa8ff}\n#pane-notebook button,#pane-notebook input,#pane-notebook select{font:inherit;color:inherit}\n#pane-notebook button{cursor:pointer}#pane-notebook button:focus-visible,#pane-notebook input:focus-visible,#pane-notebook select:focus-visible{outline:2px solid var(--nb-primary);outline-offset:2px}\n.nb-header{display:flex;align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap}.nb-header h1{font-size:25px;margin-right:auto;letter-spacing:-.65px}\n.nb-btn,.nb-search,.nb-select{border:1px solid var(--nb-line);background:var(--nb-bg);border-radius:8px;padding:9px 11px;font-size:13px!important}\n.nb-btn:hover{background:var(--nb-hover)}.nb-btn.primary{background:#1477ee;color:white!important;border-color:#1477ee;font-weight:650;white-space:nowrap}.nb-btn.primary:hover{background:#0965d1}\n.nb-search{width:min(280px,100%);min-width:120px}.nb-layout{display:grid;grid-template-columns: minmax(140px, .85fr) minmax(190px,1.15fr) minmax(0,3.5fr);min-height:570px;min-height:max(570px,calc(100dvh - 240px));border:1px solid var(--nb-line);border-radius:13px;overflow:hidden;background:var(--nb-bg)}\n.nb-folders,.nb-notes{min-width:0;border-right:1px solid var(--nb-line);padding:15px 10px;overflow:auto}.nb-colhead{font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 4px 12px}.nb-colhead .nb-btn{padding:3px 8px}\n.nb-folder,.nb-note{width:100%;text-align:left;background:none;border:0;display:block;padding:10px;border-radius:7px;font-size:13px!important;overflow-wrap:anywhere}\n.nb-folder{display:flex;align-items:center;gap:8px;margin:3px 0}.nb-folder span:first-child{color:var(--nb-muted);font-size:16px}.nb-folder:hover,.nb-note:hover{background:var(--nb-hover)}.nb-folder.active,.nb-note.active{background:var(--nb-selected);font-weight:600}\n.nb-folder small{margin-left:auto;color:var(--nb-muted);font-weight:400}.nb-note{border-bottom:1px solid var(--nb-line);margin:3px 0;padding:12px 10px;font-weight:400!important}.nb-note strong,.nb-note small,.nb-note span{display:block}.nb-note strong{font-size:13px}.nb-note small{font-size:11px;color:var(--nb-muted);margin:6px 0}.nb-note span{font-size:12px;color:var(--nb-muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.nb-editor{min-width:0;display:flex;flex-direction:column;padding:20px 24px}.nb-editor[hidden],.nb-empty[hidden],.nb-btn[hidden],.nb-tools[hidden]{display:none!important}.nb-title{font-size:26px!important;letter-spacing:-.5px;font-weight:700!important;width:100%;border:none;background:transparent;outline:none;padding:5px 0}.nb-meta{font-size:12px;color:var(--nb-muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:7px 0 16px}\n.nb-meta .nb-select{padding:5px 8px}.nb-tools{display:flex;gap:4px;flex-wrap:wrap;padding:7px;border:1px solid var(--nb-line);border-radius:8px;background:var(--nb-hover)}.nb-tools button{border:0;background:transparent;border-radius:5px;font-size:13px!important;padding:7px 8px;min-width:30px}.nb-tools button:hover{background:var(--nb-selected)}\n.nb-body{font-size:15px;line-height:1.7;min-height:300px;flex:1;outline:none;padding:19px 2px;overflow-wrap:anywhere}.nb-body:empty:before{content:'Start writing your note…';color:var(--nb-muted);pointer-events:none}.nb-body h1,.nb-body h2{font-size:21px;margin:14px 0 7px}.nb-body h3{font-size:17px;margin:10px 0 6px}.nb-body ul,.nb-body ol{margin-left:24px}.nb-body input[type=checkbox]{margin-right:7px;accent-color:#1477ee}.nb-body a{color:var(--nb-primary)}\n.nb-bottom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--nb-line);padding-top:12px;font-size:12px;color:var(--nb-muted)}.nb-bottom .nb-status{margin-right:auto}.nb-empty{display:grid;place-content:center;text-align:center;padding:35px;color:var(--nb-muted);gap:12px}.nb-empty strong{color:var(--nb-ink);font-size:19px}.nb-layout.focus{grid-template-columns:minmax(0,1fr)}.nb-layout.focus .nb-folders,.nb-layout.focus .nb-notes{display:none}.nb-small{font-size:11px;color:var(--nb-muted);margin:10px 4px;line-height:1.5}.nb-folder-controls{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.nb-folder-controls .nb-btn{font-size:11px!important;padding:6px}\n@media(max-width:1100px){.nb-layout{grid-template-columns:145px 190px minmax(0,1fr)}.nb-editor{padding:15px}.nb-title{font-size:22px!important}}\n@media(max-width:900px){.nb-layout{grid-template-columns:1fr 1fr;min-height:0}.nb-editor,.nb-empty{grid-column:1/-1;border-top:1px solid var(--nb-line)}.nb-folders,.nb-notes{max-height:260px}.nb-layout.focus .nb-editor,.nb-layout.focus .nb-empty{grid-column:1/-1}.nb-header{gap:7px}.nb-search{flex:1}.nb-body{min-height:280px}}\n@media(max-width:480px){.nb-header h1{width:100%}.nb-search{width:130px}.nb-editor{padding:13px}.nb-layout{grid-template-columns:42% 58%}.nb-folder,.nb-note{padding:8px 6px}.nb-notes,.nb-folders{padding:10px 5px}.nb-colhead{font-size:13px}.nb-btn{padding:8px}.nb-bottom .nb-status{width:100%}}\n\n.nav .ntab[data-tfnb-after]{order:2}.nav .ntab[data-tfnb-tab]{order:1}\n\n.nb-cloud{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:36px;margin:-5px 0 14px;color:var(--nb-muted);font-size:12px}.nb-cloud span{flex:1;min-width:150px}.nb-cloud .nb-btn{font-size:12px!important;padding:6px 9px}.nb-layout[hidden]{display:none!important}\n";
+  const markup = "<div class=\"pane\" id=\"pane-notebook\">\n  <div class=\"nb-header\"><h1>Notebook</h1><input class=\"nb-search\" id=\"nbSearch\" type=\"search\" placeholder=\"Search notes…\" aria-label=\"Search all notes\"><button class=\"nb-btn\" id=\"nbFocus\" type=\"button\">Focus mode</button><button class=\"nb-btn primary\" id=\"nbNew\" type=\"button\">+ New note</button></div>\n  <div class=\"nb-cloud\"><span id=\"nbCloudStatus\" role=\"status\">Connecting to sync service…</span><button class=\"nb-btn primary\" id=\"nbSignIn\" disabled type=\"button\">Sign in with Google</button><button class=\"nb-btn\" id=\"nbCopyLocal\" hidden type=\"button\">Copy local notes</button><button class=\"nb-btn\" id=\"nbCloudRetry\" hidden type=\"button\">Retry sync</button><button class=\"nb-btn\" id=\"nbSignOut\" hidden type=\"button\">Sign out</button></div>\n  <div class=\"nb-layout\" id=\"nbLayout\">\n    <aside class=\"nb-folders\"><div class=\"nb-colhead\">Notebooks <button class=\"nb-btn\" id=\"nbAddFolder\" type=\"button\" title=\"New notebook\" aria-label=\"New notebook\">+</button></div><div id=\"nbFolders\"></div><div class=\"nb-folder-controls\"><button class=\"nb-btn\" id=\"nbRenameFolder\" type=\"button\">Rename</button><button class=\"nb-btn\" id=\"nbExport\" type=\"button\">Export notes</button><button class=\"nb-btn\" id=\"nbImport\" type=\"button\">Import notes</button><input type=\"file\" id=\"nbImportFile\" accept=\".json,application/json\" hidden></div><p class=\"nb-small\">Sign in on each device using the same Google account. Export notes for an independent backup.</p></aside>\n    <section class=\"nb-notes\"><div class=\"nb-colhead\"><span id=\"nbListTitle\">All notes</span><span id=\"nbCount\" class=\"nb-small\"></span></div><div id=\"nbList\"></div></section>\n    <section class=\"nb-empty\" id=\"nbEmpty\"><strong>Your notebook is ready</strong><span>Capture an idea, meeting note or to-do list.</span><button type=\"button\" class=\"nb-btn primary\" id=\"nbEmptyNew\">+ New note</button></section>\n    <section class=\"nb-editor\" id=\"nbEditor\" hidden><input id=\"nbTitle\" class=\"nb-title\" aria-label=\"Note title\" placeholder=\"Untitled note\" maxlength=\"180\"><div class=\"nb-meta\"><select class=\"nb-select\" id=\"nbMove\" aria-label=\"Move note to notebook\"></select><span id=\"nbEdited\"></span><button class=\"nb-btn\" id=\"nbPin\" type=\"button\">Pin</button><button class=\"nb-btn\" id=\"nbTrash\" type=\"button\">Move to trash</button><button class=\"nb-btn\" id=\"nbRestore\" type=\"button\" hidden>Restore note</button></div>\n      <div class=\"nb-tools\" id=\"nbTools\" role=\"toolbar\" aria-label=\"Text formatting\"><button data-cmd=\"bold\" type=\"button\" title=\"Bold\"><b>B</b></button><button data-cmd=\"italic\" type=\"button\" title=\"Italic\"><i>I</i></button><button data-cmd=\"underline\" type=\"button\" title=\"Underline\"><u>U</u></button><button data-cmd=\"formatBlock\" data-value=\"h2\" type=\"button\" title=\"Heading\">H2</button><button data-cmd=\"formatBlock\" data-value=\"p\" type=\"button\" title=\"Paragraph\">¶</button><button data-cmd=\"insertUnorderedList\" type=\"button\" title=\"Bullet list\">• List</button><button data-cmd=\"insertOrderedList\" type=\"button\" title=\"Numbered list\">1. List</button><button data-cmd=\"checklist\" type=\"button\" title=\"Checklist\">☑ Checklist</button><button data-cmd=\"createLink\" type=\"button\" title=\"Insert link\">Link</button><button data-cmd=\"removeFormat\" type=\"button\" title=\"Clear formatting\">Clear</button></div>\n      <div id=\"nbBody\" class=\"nb-body\" contenteditable=\"true\" role=\"textbox\" aria-multiline=\"true\" aria-label=\"Note content\" spellcheck=\"true\"></div>\n      <div class=\"nb-bottom\"><span class=\"nb-status\" id=\"nbStatus\" role=\"status\">Saved on this device</span><button class=\"nb-btn\" id=\"nbTask\" type=\"button\">↗ Create TaskFlow task</button></div>\n    </section>\n  </div>\n</div>\n";
   let installed = false;
   let tab;
   let pane;
@@ -10293,7 +10293,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
   let data=empty(), loadOK=true;
   try{const raw=localStorage.getItem(key);if(raw)data=normalize(JSON.parse(raw))}catch(e){loadOK=false}
   let folder='all', selected=null, initialized=false, selection=null, search='', saveOK=loadOK;
-  function persist(){if(!loadOK){saveOK=false;status('Existing notebook data could not be read; export or reload before saving');return false}try{localStorage.setItem(key,JSON.stringify(data));saveOK=true;status('Saved on this device');return true}catch(e){saveOK=false;status('Not saved — storage unavailable or full. Export your notes.');return false}}
+  function persist(){if(cloudUser)return queueCloudChanges();if(!loadOK){saveOK=false;status('Existing notebook data could not be read; export or reload before saving');return false}try{localStorage.setItem(key,JSON.stringify(data));saveOK=true;status('Saved on this device');return true}catch(e){saveOK=false;status('Not saved — storage unavailable or full. Export your notes.');return false}}
   function status(s){$('nbStatus').textContent=s}
   const note=()=>data.notes.find(n=>n.id===selected), name=id=>data.folders.find(f=>f.id===id)?.name||'Notebook';
   function visible(){const q=search.trim().toLowerCase();return data.notes.filter(n=>folder==='trash'?n.trashed:!n.trashed&&(q||folder==='all'||(folder==='pinned'?n.pinned:n.folder===folder))).filter(n=>!q||(n.title+' '+plain(n.body)+' '+name(n.folder)).toLowerCase().includes(q)).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updated.localeCompare(a.updated))}
@@ -10302,9 +10302,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
   function renderFolders(){const host=$('nbFolders');host.replaceChildren();const items=[{id:'all',name:'All notes',icon:'▤'},{id:'pinned',name:'Pinned',icon:'☆'},...data.folders.map(f=>({...f,icon:'▱'})),{id:'trash',name:'Trash',icon:'♲'}];for(const f of items){const b=el('button','nb-folder'+(f.id===folder?' active':''));b.type='button';b.append(el('span','',f.icon),el('span','',f.name));const count=data.notes.filter(n=>f.id==='trash'?n.trashed:!n.trashed&&(f.id==='all'||(f.id==='pinned'?n.pinned:n.folder===f.id))).length;b.append(el('small','',count));b.onclick=()=>{folder=f.id;search='';$('nbSearch').value='';selected=null;render()};host.append(b)}$('nbRenameFolder').hidden=!data.folders.some(f=>f.id===folder)}
   function renderList(){const rows=visible();$('nbListTitle').textContent=search?'Search results':folder==='all'?'All notes':folder==='pinned'?'Pinned':folder==='trash'?'Trash':name(folder);$('nbCount').textContent=rows.length;const host=$('nbList');host.replaceChildren();if(!rows.length)host.append(el('p','nb-small',search?'No matching notes.':'No notes here yet.'));for(const n of rows){const b=el('button','nb-note'+(selected===n.id?' active':''));b.type='button';b.append(el('strong','',(n.pinned?'☆ ':'')+(n.title.trim()||'Untitled note')),el('small','',date(n.updated)),el('span','',plain(n.body).trim()||'Empty note'));b.onclick=()=>{selected=n.id;renderList();renderEditor()};host.append(b)}}
   function renderEditor(){const n=note();$('nbEditor').hidden=!n;$('nbEmpty').hidden=!!n;if(!n){if(!loadOK)$('nbEmpty').querySelector('span').textContent='Notebook storage could not be read. No saved data has been overwritten.';return;}$('nbTitle').value=n.title;$('nbBody').innerHTML=safeHTML(n.body);$('nbBody').contentEditable=String(!n.trashed);$('nbTitle').readOnly=n.trashed;$('nbMove').disabled=n.trashed;$('nbMove').replaceChildren(...data.folders.map(f=>{const o=el('option','',f.name);o.value=f.id;return o}));$('nbMove').value=n.folder;$('nbEdited').textContent='Edited '+date(n.updated);$('nbPin').textContent=n.pinned?'Unpin':'Pin';$('nbPin').hidden=n.trashed;$('nbTrash').hidden=n.trashed;$('nbRestore').hidden=!n.trashed;$('nbTools').hidden=n.trashed;$('nbTask').hidden=n.trashed;status(saveOK?'Saved on this device':'Not saved — export your notes');selection=null}
-  function render(){if(!selected||!visible().some(n=>n.id===selected))selected=visible()[0]?.id||null;renderFolders();renderList();renderEditor()}
+  function render(){if(!selected||!visible().some(n=>n.id===selected))selected=visible()[0]?.id||null;renderFolders();renderList();renderEditor();cloudStatus()}
   function update(){const n=note();if(!n||n.trashed)return;n.title=$('nbTitle').value;n.body=safeHTML($('nbBody').innerHTML);n.updated=now();persist();renderList();$('nbEdited').textContent='Edited '+date(n.updated)}
-  function create(){if(!loadOK){alert('Notebook storage could not be loaded. Export any recoverable notes before continuing.');return}if(!data.folders.some(f=>f.id===folder))folder=data.folders[0].id;search='';$('nbSearch').value='';const n={id:uid(),folder,title:'',body:'',updated:now(),pinned:false,trashed:false};data.notes.unshift(n);selected=n.id;persist();render();$('nbTitle').focus()}
+  function create(){if(cloudUser&&!cloudReady)return alert('Wait for cloud notes to load.');if(!loadOK){alert('Notebook storage could not be loaded. Export any recoverable notes before continuing.');return}if(!data.folders.some(f=>f.id===folder))folder=data.folders[0].id;search='';$('nbSearch').value='';const n={id:uid(),folder,title:'',body:'',updated:now(),pinned:false,trashed:false};data.notes.unshift(n);selected=n.id;persist();render();$('nbTitle').focus()}
   function addFolder(){if(!loadOK)return alert('Notebook storage is unreadable.');const s=prompt('Notebook name');if(!s?.trim())return;const v=s.trim().slice(0,80);if(data.folders.some(f=>f.name.toLowerCase()===v.toLowerCase()))return alert('That notebook already exists.');const f={id:uid(),name:v};data.folders.push(f);folder=f.id;selected=null;search='';$('nbSearch').value='';persist();render()}
   function rename(){if(!loadOK)return alert('Notebook storage is unreadable.');const f=data.folders.find(f=>f.id===folder);if(!f)return;const s=prompt('Rename notebook',f.name);if(!s?.trim())return;const v=s.trim().slice(0,80);if(data.folders.some(x=>x!==f&&x.name.toLowerCase()===v.toLowerCase()))return alert('That notebook already exists.');f.name=v;persist();render()}
   function format(b){const ed=$('nbBody');if(!note()||note().trashed)return;ed.focus();if(selection){const s=getSelection();s.removeAllRanges();s.addRange(selection)}else{const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
@@ -10312,7 +10312,251 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
   function exportNotes(){if(!loadOK){alert('Existing notebook storage is unreadable. No notebook backup was exported.');return}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='taskflow-notes-'+now().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
   async function importNotes(file){try{if(!loadOK)throw Error('Existing notebook storage is unreadable');if(file.size>15*1024*1024)throw Error('Backup too large');const incoming=normalize(JSON.parse(await file.text()));if(!confirm('Merge '+incoming.notes.length+' notes? Existing notes will stay unchanged.'))return;for(const f of incoming.folders)if(!data.folders.some(x=>x.id===f.id))data.folders.push(f);const ids=new Set(data.notes.map(n=>n.id));for(const n of incoming.notes){if(ids.has(n.id))continue;data.notes.push(n);ids.add(n.id)}persist();render()}catch(e){alert('Could not import notes: '+e.message)}}
   function toTask(){const n=note();if(!n)return;if(typeof window.openAddTask!=='function'||!$('fTitle')||!$('fNotes')||!$('tf142Advanced')){alert('Task creation is not available in this version of TaskFlow. Copy the note into a task manually.');return}const s=getSelection();const txt=s&&$('nbBody').contains(s.anchorNode)?s.toString().trim():(selection&&$('nbBody').contains(selection.commonAncestorContainer)?selection.toString().trim():'');if(!confirm('Create a TaskFlow task from this note? Review the task before saving; existing TaskFlow cloud sync may upload its contents.'))return;window.openAddTask();$('fTitle').value=(txt||n.title||'Follow up on note').slice(0,180);$('fNotes').value='From Notebook: '+(n.title||'Untitled note')+'\n\n'+(txt||plain(n.body));$('tf142Advanced').open=true;$('fTitle').focus()}
-  function init(){if(initialized){render();return}initialized=true;$('nbNew').onclick=$('nbEmptyNew').onclick=create;$('nbAddFolder').onclick=addFolder;$('nbRenameFolder').onclick=rename;$('nbSearch').oninput=e=>{search=e.target.value;selected=null;render()};$('nbTitle').oninput=$('nbBody').oninput=update;$('nbBody').addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));update()});$('nbBody').addEventListener('drop',e=>e.preventDefault());$('nbBody').addEventListener('change',e=>{if(e.target.type==='checkbox'){e.target.toggleAttribute('checked',e.target.checked);update()}});document.addEventListener('selectionchange',()=>{const s=getSelection();if(s?.rangeCount&&$('nbBody').contains(s.anchorNode)&&$('nbBody').contains(s.focusNode))selection=s.getRangeAt(0).cloneRange()});$('nbTools').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});$('nbTools').onclick=e=>{const b=e.target.closest('button');if(b)format(b)};$('nbMove').onchange=e=>{const n=note();if(!n)return;n.folder=e.target.value;n.updated=now();folder=n.folder;search='';$('nbSearch').value='';persist();render()};$('nbPin').onclick=()=>{const n=note();n.pinned=!n.pinned;persist();render()};$('nbTrash').onclick=()=>{const n=note();n.trashed=true;persist();selected=null;render()};$('nbRestore').onclick=()=>{const n=note();n.trashed=false;folder=n.folder;persist();render()};$('nbFocus').onclick=()=>{$('nbLayout').classList.toggle('focus');$('nbFocus').textContent=$('nbLayout').classList.contains('focus')?'Exit focus':'Focus mode'};$('nbExport').onclick=exportNotes;$('nbImport').onclick=()=>$('nbImportFile').click();$('nbImportFile').onchange=e=>{if(e.target.files[0])importNotes(e.target.files[0]);e.target.value=''};$('nbTask').onmousedown=e=>e.preventDefault();$('nbTask').onclick=toTask;window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{data=normalize(JSON.parse(e.newValue));if($('pane-notebook').classList.contains('on'))render()}catch{}}});render()}
+  function init(){if(initialized){render();return}initialized=true;$('nbSignIn').onclick=signInNotebook;$('nbSignOut').onclick=signOutNotebook;$('nbCopyLocal').onclick=copyLocalToCloud;$('nbCloudRetry').onclick=()=>{cloudError='';flushCloud();cloudStatus()};window.addEventListener('beforeunload',e=>{if(cloudUser&&pending.size){e.preventDefault();e.returnValue=''}});connectCloud();$('nbNew').onclick=$('nbEmptyNew').onclick=create;$('nbAddFolder').onclick=addFolder;$('nbRenameFolder').onclick=rename;$('nbSearch').oninput=e=>{search=e.target.value;selected=null;render()};$('nbTitle').oninput=$('nbBody').oninput=update;$('nbBody').addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));update()});$('nbBody').addEventListener('drop',e=>e.preventDefault());$('nbBody').addEventListener('change',e=>{if(e.target.type==='checkbox'){e.target.toggleAttribute('checked',e.target.checked);update()}});document.addEventListener('selectionchange',()=>{const s=getSelection();if(s?.rangeCount&&$('nbBody').contains(s.anchorNode)&&$('nbBody').contains(s.focusNode))selection=s.getRangeAt(0).cloneRange()});$('nbTools').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});$('nbTools').onclick=e=>{const b=e.target.closest('button');if(b)format(b)};$('nbMove').onchange=e=>{const n=note();if(!n)return;n.folder=e.target.value;n.updated=now();folder=n.folder;search='';$('nbSearch').value='';persist();render()};$('nbPin').onclick=()=>{const n=note();n.pinned=!n.pinned;persist();render()};$('nbTrash').onclick=()=>{const n=note();n.trashed=true;persist();selected=null;render()};$('nbRestore').onclick=()=>{const n=note();n.trashed=false;folder=n.folder;persist();render()};$('nbFocus').onclick=()=>{$('nbLayout').classList.toggle('focus');$('nbFocus').textContent=$('nbLayout').classList.contains('focus')?'Exit focus':'Focus mode'};$('nbExport').onclick=exportNotes;$('nbImport').onclick=()=>$('nbImportFile').click();$('nbImportFile').onchange=e=>{if(e.target.files[0])importNotes(e.target.files[0]);e.target.value=''};$('nbTask').onmousedown=e=>e.preventDefault();$('nbTask').onclick=toTask;window.addEventListener('storage',e=>{if(!cloudUser&&e.key===key&&e.newValue){try{data=normalize(JSON.parse(e.newValue));if($('pane-notebook').classList.contains('on'))render()}catch{}}});render()}
+    // Authenticated Notebook-only cloud storage.
+  // Existing TaskFlow tasks, calendar and Firebase document are not modified.
+  let cloud = null, cloudUser = null, cloudReady = false, cloudUnsub = null;
+  let cloudError = '', cloudOnline = false, cloudBooted = false;
+  let remote = new Map(), pending = new Map(), known = new Map(), sending = new Set();
+  let flushTimer = null, session = 0;
+
+  function getLocalNotebook() {
+    try {
+      const raw = localStorage.getItem(key);
+      return { state: raw ? normalize(JSON.parse(raw)) : empty(), ok: true };
+    } catch {
+      return { state: empty(), ok: false };
+    }
+  }
+
+  function records(state) {
+    return new Map([
+      ...state.folders.map(f => ['folder_'+f.id, { kind:'folder', ...f }]),
+      ...state.notes.map(n => ['note_'+n.id, { kind:'note', ...n }])
+    ]);
+  }
+
+  function cloudStatus() {
+    const status = $('nbCloudStatus');
+    if (!status) return;
+    $('nbSignIn').hidden = !!cloudUser;
+    $('nbSignIn').disabled = !cloud;
+    $('nbSignOut').hidden = !cloudUser;
+    $('nbCopyLocal').hidden = !cloudUser || !cloudReady;
+    $('nbCloudRetry').hidden = !cloudUser || !pending.size || !cloudError;
+    $('nbLayout').hidden = !!cloudUser && !cloudReady;
+    $('nbNew').disabled = !!cloudUser && !cloudReady;
+    if (!cloudUser) {
+      status.textContent = cloudError
+        ? 'Device only · '+cloudError
+        : cloud ? 'Device only · Sign in to sync' : 'Connecting to sync service…';
+    } else if (!cloudReady) {
+      status.textContent = cloudError || 'Loading cloud notes…';
+    } else if (cloudError) {
+      status.textContent = 'Sync error · '+cloudError;
+    } else if (pending.size) {
+      status.textContent = 'Syncing '+pending.size+' change(s)…';
+    } else if (!cloudOnline) {
+      status.textContent = 'Offline · showing last loaded notes';
+    } else {
+      status.textContent = 'Cloud synced · '+(cloudUser.email || 'Google account');
+    }
+    if (cloudUser && cloudReady && note()) {
+      $('nbStatus').textContent = cloudError
+        ? 'Unsynced changes — export if needed'
+        : pending.size ? 'Changes pending sync'
+        : cloudOnline ? 'Saved to cloud' : 'Showing last loaded notes';
+    }
+  }
+
+  function applyCloudView() {
+    const before = note();
+    const beforeValue = before ? JSON.stringify(before) : '';
+    const merged = new Map(remote);
+    for (const [id, entry] of pending) merged.set(id, entry.value);
+    const folders = new Map(empty().folders.map(f => [f.id,f]));
+    const notes = [];
+    for (const record of merged.values()) {
+      if (record.kind === 'folder') {
+        folders.set(record.id, {id:record.id,name:record.name});
+      } else if (record.kind === 'note') {
+        const {kind,...n} = record;
+        notes.push(n);
+      }
+    }
+    try {
+      data = normalize({version:1,folders:[...folders.values()],notes});
+    } catch (e) {
+      cloudError = 'Could not read cloud records.';
+      cloudStatus();
+      return;
+    }
+    known = records(data);
+    loadOK = true;
+    const visible = visibleNotes();
+    const next = visible.find(n=>n.id===selected) || visible[0];
+    const same = next && selected===next.id && beforeValue===JSON.stringify(next);
+    selected = next?.id || null;
+    renderFolders();
+    renderList();
+    if (!same) renderEditor();
+    else $('nbEdited').textContent='Edited '+date(next.updated);
+    cloudStatus();
+  }
+
+  function queueCloudChanges() {
+    if (!cloudReady || !cloudUser) {
+      cloudError = 'Notebook has not loaded.';
+      cloudStatus();
+      return false;
+    }
+    const next = records(data);
+    for (const [id,value] of next) {
+      if (JSON.stringify(known.get(id))!==JSON.stringify(value)) {
+        pending.set(id,{value});
+      }
+    }
+    known = next;
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flushCloud,650);
+    cloudStatus();
+    return true;
+  }
+
+  function flushCloud() {
+    if (!cloud || !cloudUser || !cloudReady) return;
+    const activeSession=session, uid=cloudUser.uid;
+    for (const [id,entry] of pending) {
+      if (sending.has(id)) continue;
+      sending.add(id);
+      const ref=cloud.fs.doc(cloud.db,'taskflowNotebookUsers',uid,'records',id);
+      cloud.fs.setDoc(ref,entry.value).then(()=>{
+        if(activeSession!==session)return;
+        remote.set(id,entry.value);
+        if(pending.get(id)===entry)pending.delete(id);
+        sending.delete(id);
+        if(!pending.size)cloudError='';
+        cloudStatus();
+        if(pending.has(id))flushCloud();
+      }).catch(error=>{
+        if(activeSession!==session)return;
+        sending.delete(id);
+        cloudError=error.code==='permission-denied'
+          ? 'Firebase access denied. Check Notebook security rules.'
+          : 'Write failed; retry or export your notes.';
+        cloudStatus();
+      });
+    }
+  }
+
+  function startCloudSession(user) {
+    session++;
+    const activeSession = session;
+    if(cloudUnsub)cloudUnsub();
+    cloudUnsub=null;
+    clearTimeout(flushTimer);
+    pending=new Map(); sending=new Set(); remote=new Map(); known=new Map();
+    cloudUser=user; cloudReady=false; cloudOnline=false; cloudError='';
+    selected=null; folder='all'; search=''; selection=null;
+    $('nbSearch').value='';
+    if (!user) {
+      const local=getLocalNotebook();
+      data=local.state; loadOK=local.ok; saveOK=local.ok;
+      render(); cloudStatus(); return;
+    }
+    // Do not expose the previous user's or device-local notes after sign-in.
+    data=empty(); loadOK=false;
+    render(); cloudStatus();
+    const collection=cloud.fs.collection(cloud.db,'taskflowNotebookUsers',user.uid,'records');
+    cloudUnsub=cloud.fs.onSnapshot(collection,{includeMetadataChanges:true},snapshot=>{
+      if(activeSession!==session)return;
+      cloudOnline=!snapshot.metadata.fromCache;
+      // Require a verified server result before first enabling cloud editing.
+      if(!cloudReady && !cloudOnline){cloudStatus();return;}
+      cloudReady=true;
+      remote=new Map(snapshot.docs.map(doc=>[doc.id,doc.data()]));
+      if(!pending.size)cloudError='';
+      applyCloudView();
+    },error=>{
+      if(activeSession!==session)return;
+      cloudError=error.code==='permission-denied'
+        ? 'Notebook access denied. Configure Firebase rules.'
+        : 'Could not load cloud notes.';
+      cloudOnline=false;
+      cloudStatus();
+    });
+  }
+
+  async function connectCloud() {
+    if(cloudBooted)return;
+    cloudBooted=true;
+    try {
+      const [app,auth,fs]=await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js')
+      ]);
+      if(!app.getApps().length){
+        await new Promise(resolve=>{
+          window.addEventListener('firebase-ready',resolve,{once:true});
+          setTimeout(resolve,5000);
+        });
+      }
+      const fb=app.getApp();
+      cloud={auth,fs,db:fs.getFirestore(fb),authInstance:auth.getAuth(fb)};
+      auth.onAuthStateChanged(cloud.authInstance,startCloudSession,error=>{
+        cloudError='Authentication unavailable.';cloudStatus();
+      });
+      cloudStatus();
+    } catch(error) {
+      cloudError='Firebase unavailable. Local notes still work.';
+      cloudStatus();
+    }
+  }
+
+  async function signInNotebook() {
+    if(!cloud)return;
+    try {
+      cloudError='';
+      const provider=new cloud.auth.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      await cloud.auth.signInWithPopup(cloud.authInstance,provider);
+    } catch(error) {
+      cloudError=error.code==='auth/unauthorized-domain'
+        ? 'Add this deployment domain in Firebase Authentication.'
+        : error.code==='auth/operation-not-allowed'
+          ? 'Enable Google authentication in Firebase.'
+          : 'Google sign-in did not complete. Try again.';
+      cloudStatus();
+    }
+  }
+
+  async function signOutNotebook() {
+    if(!cloud)return;
+    if(pending.size) {
+      flushCloud();
+      alert('Wait until cloud sync completes, or export unsynced changes first. Sign-out is blocked while changes are pending.');
+      return;
+    }
+    await cloud.auth.signOut(cloud.authInstance);
+  }
+
+  function copyLocalToCloud() {
+    if(!cloudUser||!cloudReady)return;
+    const local=getLocalNotebook();
+    if(!local.ok)return alert('Local notebook data could not be read.');
+    if(!confirm('Copy '+local.state.notes.length+' local notes to this Google account? Existing cloud records and the original local copy will stay unchanged.'))return;
+    for(const f of local.state.folders) {
+      if(!data.folders.some(x=>x.id===f.id))data.folders.push(f);
+    }
+    const ids=new Set(data.notes.map(n=>n.id));
+    for(const n of local.state.notes) {
+      if(ids.has(n.id))continue;
+      data.notes.push(n);ids.add(n.id);
+    }
+    persist();render();cloudStatus();
+  }
+
   return {init,create};
 })();
 
@@ -10381,7 +10625,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tf1524Close();});
       });
       quick.after(button);
     }
-    window.TaskFlowNotebook = Object.freeze({ version: '1.6.0', open: openNotebook, newNote: () => { if (openNotebook()) tfNB.create(); } });
+    window.TaskFlowNotebook = Object.freeze({ version: '1.7.0', open: openNotebook, newNote: () => { if (openNotebook()) tfNB.create(); } });
     return true;
   }
   if (document.readyState === 'loading') {

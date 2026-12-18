@@ -1,0 +1,41 @@
+// Insert this MATCH BLOCK inside the existing:
+// match /databases/{database}/documents { ... }
+//
+// Do not replace existing rules. Review all overlapping matches.
+// A permissive catch-all can bypass this owner-only rule.
+match /taskflowNotebookUsers/{uid}/records/{recordId} {
+  allow read: if request.auth != null && request.auth.uid == uid;
+  allow create, update: if request.auth != null
+    && request.auth.uid == uid
+    && (
+      (
+        request.resource.data.keys().hasOnly(['kind','id','name'])
+        && request.resource.data.kind == 'folder'
+        && request.resource.data.id is string
+        && request.resource.data.id.matches('^[a-zA-Z0-9_-]{1,100}$')
+        && recordId == 'folder_' + request.resource.data.id
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+      )
+      ||
+      (
+        request.resource.data.keys().hasOnly(['kind','id','folder','title','body','updated','pinned','trashed'])
+        && request.resource.data.kind == 'note'
+        && request.resource.data.id is string
+        && request.resource.data.id.matches('^[a-zA-Z0-9_-]{1,100}$')
+        && recordId == 'note_' + request.resource.data.id
+        && request.resource.data.folder is string
+        && request.resource.data.folder.matches('^[a-zA-Z0-9_-]{1,100}$')
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 180
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 350000
+        && request.resource.data.updated is string
+        && request.resource.data.updated.size() <= 40
+        && request.resource.data.pinned is bool
+        && request.resource.data.trashed is bool
+      )
+    );
+  allow delete: if false; // Notes use soft trash instead.
+}
