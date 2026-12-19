@@ -2939,7 +2939,7 @@ html.tf-auth-ok #tfAuthGate{display:none!important}
   <div class="sec-hdr">
     <span class="sec-title">Task Register</span>
     <div class="sec-actions">
-      <button class="btn" id="gcalSyncBtn" onclick="syncAllPending()" style="display:none">↑ Sync all</button>
+      <button class="btn" id="gcalSyncBtn" onclick="syncAllPending()" style="display:none">↻ Refresh Calendar</button>
       <button class="btn primary" onclick="openAddTask()">+ Add task</button>
     </div>
   </div>
@@ -3671,12 +3671,14 @@ html.tf-auth-ok #tfAuthGate{display:none!important}
   const fbApp = initializeApp(firebaseConfig);
   const db = getFirestore(fbApp);
   const auth = getAuth(fbApp);
+  window.tf19Token = () => { if (!owner() || !serverLoaded) throw Error('Not authorized'); return auth.currentUser.getIdToken(); };
   const taskDoc = doc(db, 'taskflow', 'franco');
   let serverLoaded = false, active = 0, writesInFlight = 0;
   let sessionUid = null;
   const owner = () => !!sessionUid && auth.currentUser?.uid === sessionUid;
 
   function resetTaskSync() {
+    if(typeof tf19Clear==='function')tf19Clear();
     active++;
     sessionUid = null;
     serverLoaded = false;
@@ -3780,8 +3782,13 @@ html.tf-auth-ok #tfAuthGate{display:none!important}
             localStorage.setItem('tf_archives', JSON.stringify(archives));
           }
           callback(snapshot);
+          const firstLoad = !serverLoaded;
           serverLoaded = true;
           gate.classList.add('tf-auth-ok');
+          if(firstLoad) {
+            if(remote.gcal && remote.gcal !== 'null') setDoc(taskDoc,{gcal:'null'},{merge:true}).catch(()=>console.warn('Legacy calendar credential cleanup failed'));
+            window.dispatchEvent(new Event('tf19-workspace-ready'));
+          }
         } catch(e) {
           serverLoaded = false;
           gate.classList.remove('tf-auth-ok');
@@ -3917,7 +3924,8 @@ if(calEvs.length > 0) writeLocal(CAL_KEYS,   calEvs);
   if(changed) writeLocal(CAL_KEYS, calEvs); // local only — don't push to Firebase on startup
 })();
 let top3   = readLocal(TOP3_KEYS, '[{"text":"","done":false},{"text":"","done":false},{"text":"","done":false}]');
-let gcal   = readLocal(GCAL_KEYS, 'null');
+let gcal = null;
+writeLocal(GCAL_KEYS, null); // remove legacy browser credentials
 
 let wkOff=0, moOff=0, selWkDay=null, selMoDay=null;
 let wkMobileOff=0; // day offset for mobile 3-day view
@@ -3935,7 +3943,7 @@ function save(){
   writeLocal(TASK_KEYS, tasks);
   writeLocal(CAL_KEYS,  calEvs);
   writeLocal(TOP3_KEYS, top3);
-  writeLocal(GCAL_KEYS, gcal);
+  writeLocal(GCAL_KEYS, null);
   fbSave();
 }
 
@@ -3990,7 +3998,7 @@ function fbSave(){
         tasks:       JSON.stringify(tasks),
         calEvs:      JSON.stringify(calEvs),
         top3:        JSON.stringify(top3),
-        gcal:        JSON.stringify(gcal),
+        gcal:        "null",
         archives:    JSON.stringify(_archives),
         customCats:  JSON.stringify(customCats),
         deletedCats: JSON.stringify(deletedCats),
@@ -4058,14 +4066,7 @@ function startFirebaseSync(){
       }
     }catch(e){}
 
-    try{
-      const remote = JSON.parse(data.gcal||'null');
-      if(remote && JSON.stringify(remote) !== JSON.stringify(gcal)){
-        gcal = remote;
-        writeLocal(GCAL_KEYS, gcal);
-        updateGCalUI();
-      }
-    }catch(e){}
+
 
     try{
       const remote = JSON.parse(data.customCats||'{}');
@@ -4156,7 +4157,7 @@ function isNewTask(t){
 function eventsOn(ds){
   return{
     te:tasks.filter(t=>t.dueDate===ds||t.startDate===ds),
-    ce:calEvs.filter(e=>e.date===ds||(e.endDate&&e.date<=ds&&e.endDate>=ds))
+    ce:tf19VisibleEvents().filter(e=>e.date===ds||(e.endDate&&e.date<=ds&&e.endDate>=ds))
   };
 }
 function toggleExpandRow(rowId){
@@ -4711,7 +4712,7 @@ function renderSprintDashboard(){
   document.getElementById('tfFocus').innerHTML=focus.length?focus.map(t=>'<div class="tf-row"><input class="tf-check" type="checkbox" aria-label="Complete '+safe(t.title)+'" onchange="toggleDone('+Number(t.id)+');renderOverview()"><span class="tf-title" title="'+safe(t.title)+'">'+safe(t.title)+'</span>'+(t.dueDate?'<span class="tf-due">'+safe(fmtS(t.dueDate))+'</span>':'')+'<span class="tf-chip '+(t.priority==='Hi'?'high':t.priority==='Med'?'medium':'')+'">'+safe(t.priority==='Hi'?'High':t.priority==='Med'?'Medium':'Low')+'</span></div>').join(''):'<p class="tf-empty">No open tasks. Add one to get started.</p>';
   const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const eventDate=e=>{const v=e.start?.dateTime||e.start?.date||e.start||e.startTime||e.date||e.startDate;return new Date(v||'');};
-  const events=Array.isArray(calEvs)?calEvs.filter(e=>{const d=eventDate(e);return Number.isFinite(d.getTime())&&d>=startToday;}).sort((a,b)=>eventDate(a)-eventDate(b)).slice(0,5):[];
+  const events=Array.isArray(calEvs)?tf19VisibleEvents().filter(e=>{const d=eventDate(e);return Number.isFinite(d.getTime())&&d>=startToday;}).sort((a,b)=>eventDate(a)-eventDate(b)).slice(0,5):[];
   document.getElementById('tfAgenda').innerHTML=events.length?events.map(e=>{const d=eventDate(e);return '<div class="tf-row"><span class="tf-chip">'+safe(d.toLocaleDateString('en-SG',{day:'numeric',month:'short'}))+'</span><span class="tf-title">'+safe(e.title||e.summary||'Calendar event')+'</span><span class="tf-due">'+safe(d.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit'}))+'</span></div>';}).join(''):'<p class="tf-empty">No upcoming calendar events found.</p>';
 }
 
@@ -5404,7 +5405,7 @@ function renderWeekly(){
     if(!sd || !ed || ed < wsStr || sd > weStr) return;
     allBars.push({id:t.id, type:'task', label:t.title, sd, ed, color: taskColorMap[t.id]||'#2b6cb0'});
   });
-  calEvs.forEach(e => {
+  tf19VisibleEvents().forEach(e => {
     const sd = e.date;
     const ed = e.endDate || e.date;
     if(!sd || ed < wsStr || sd > weStr) return;
@@ -5601,7 +5602,7 @@ function renderMonthly(){
 
     // Also collect single-day cal events
     const calSpanning=[];
-    calEvs.forEach(e=>{
+    tf19VisibleEvents().forEach(e=>{
       const sd=e.date;
       const ed=e.endDate||e.date;
       if(!sd) return;
@@ -6113,7 +6114,7 @@ function renderPlanner(){
   // Get time blocks and calendar events for this day
   const dayBlocks = _timeBlocks.filter(b => b.date === ds);
   // Merge calendar events into the planner view
-  const dayCalEvs = calEvs.filter(e => {
+  const dayCalEvs = tf19VisibleEvents().filter(e => {
     if(!e.time) return false; // only timed events
     return e.date === ds || (e.endDate && e.date <= ds && e.endDate >= ds);
   });
@@ -6558,7 +6559,7 @@ function saveArchives(){
           tasks: JSON.stringify(tasks),
           calEvs: JSON.stringify(calEvs),
           top3: JSON.stringify(top3),
-          gcal: JSON.stringify(gcal),
+          gcal: "null",
           archives: JSON.stringify(_archives),
           customCats: JSON.stringify(customCats),
           deletedCats: JSON.stringify(deletedCats),
@@ -7208,7 +7209,7 @@ async function autoPlanMyDay(){
 
   // Existing commitments for the day the plan must work around
   const existingBlocks = _timeBlocks.filter(b=>b.date===ds).map(b=>`${b.start}-${b.end}`);
-  const dayEvents = calEvs.filter(e=>e.date===ds || (e.endDate && e.date<=ds && e.endDate>=ds))
+  const dayEvents = tf19VisibleEvents().filter(e=>e.date===ds || (e.endDate && e.date<=ds && e.endDate>=ds))
     .filter(e=>e.time).map(e=>`${e.time}-${e.endTime||e.time} "${e.title}"`);
 
   const taskList = openCandidates.slice(0,30).map((c,i)=>
@@ -7549,12 +7550,12 @@ function saveTask(){
   } else {
     const t={id:Date.now(),...data,done:false,synced:false,gcalId:null,calUrl:null,createdAt:new Date().toISOString()};
     tasks.unshift(t);
-    if(gcal&&(t.dueDate||t.startDate)){pushTask(t).then(()=>{save();refreshActive();});}
+    // Existing tasks and new tasks are published individually during preview.
   }
   save();refreshActive();
   if(editId===null){
     closeTaskModal();
-    toast('Task added'+(gcal?' & synced':''),'ok');
+    toast('Task added','ok');
   } else {
     // Stay open — refresh subtask list so user sees saved state
     toast('Task updated ✓','ok');
@@ -8108,6 +8109,7 @@ function toggleEvAllDay(isAllDay){
   if(etw) etw.style.display=isAllDay?'none':'';
 }
 function openEditCalEvent(id){
+  if(tf19Events.some(e=>String(e.id)===String(id))){tf19OpenEvent(id);return;}
   const c = calEvs.find(e=>e.id===id);
   if(!c) return;
   closeEvModal();
@@ -8176,14 +8178,13 @@ function saveCalEvent(){
   } else if(repeat && repeat!==''){
     const events=generateRecurringEvents(ev);
     events.forEach(e=>calEvs.push(e));
-    toast(`${events.length} recurring events added`+(gcal?' & synced':''),'ok');
+    toast(`${events.length} recurring events added`,'ok');
   } else {
     calEvs.push(ev);
-    toast('Event added'+(gcal?' & synced':''),'ok');
+    toast('Event added','ok');
   }
 
-  if(gcal){pushCalEv(ev).then(()=>{save();refreshActive();});}
-  else{save();refreshActive();}
+  save();refreshActive();
   closeEvModal();
 }
 
@@ -8233,7 +8234,7 @@ function openEvDetail(id,type){
         <button class="mbtn save" onclick="closeEvModal();manualSyncTask(${t.id})">↑ Sync to Calendar</button>
       </div>`;
   } else {
-    const c=calEvs.find(e=>e.id===id);if(!c)return;
+    if(tf19Events.some(e=>String(e.id)===String(id))){tf19OpenEvent(id);return;}const c=calEvs.find(e=>e.id===id);if(!c)return;
     modal.innerHTML=`
       <div class="modal-title">Event detail</div>
       <div style="font-size:15px;font-weight:700;color:#1a202c;margin-bottom:10px">${esc(c.title)}</div>
@@ -8330,221 +8331,111 @@ function refreshActive(){
 /* ════════════════════════════════════════════
    GOOGLE CALENDAR OAuth
 ════════════════════════════════════════════ */
-const SCOPES='https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email';
-
-function updateGCalUI(){
-  const dot=document.getElementById('gcalDot');
-  const lbl=document.getElementById('gcalLabel');
-  const btn=document.getElementById('gcalBtn');
-  const syncBtn=document.getElementById('gcalSyncBtn');
-  if(gcal&&gcal.accessToken){
-    dot.classList.add('on');
-    lbl.textContent=gcal.email||'Calendar';
-    btn.classList.add('conn');
-    if(syncBtn)syncBtn.style.display='inline-flex';
-  } else {
-    dot.classList.remove('on');
-    lbl.textContent='Connect Calendar';
-    btn.classList.remove('conn');
-    if(syncBtn)syncBtn.style.display='none';
-  }
+/* TaskFlow 1.9.0 secure calendar preview — tokens remain on the server. */
+let tf19Events=[],tf19Range=null,tf19Busy=false,tf19Last='',tf19Generation=0,tf19Selected='',tf19Error='';
+function tf19VisibleEvents(){
+  const ids=new Set(tf19Events.map(e=>e.gcalId));
+  const taskIds=new Set(tasks.map(t=>t.gcalId).filter(Boolean));
+  return [...calEvs.filter(e=>!taskIds.has(e.gcalId)&&!ids.has(e.gcalId)&&!(tf19Range&&e.source==='gcal'&&e.gcalId&&e.date>=tf19Range.min&&e.date<=tf19Range.max)),...tf19Events];
 }
-
-function openGCalModal(){
+function tf19Clear(){
+  tf19Generation++;gcal=null;tf19Events=[];tf19Range=null;tf19Last='';tf19Selected='';tf19Error='';updateGCalUI();
+}
+async function tf19Call(action,body={}){
+  if(!document.documentElement.classList.contains('tf-auth-ok')||!window.tf19Token)throw Error('Sign in to TaskFlow first.');
+  const token=await window.tf19Token();
+  const r=await fetch('/api/calendar?action='+encodeURIComponent(action),{method:'POST',credentials:'same-origin',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Calendar service unavailable.');
+  return d;
+}
+function updateGCalUI(){
+  const dot=document.getElementById('gcalDot'),lbl=document.getElementById('gcalLabel'),btn=document.getElementById('gcalBtn'),sync=document.getElementById('gcalSyncBtn');
+  if(!dot||!lbl||!btn)return;
+  dot.classList.toggle('on',!!gcal);btn.classList.toggle('conn',!!gcal);
+  lbl.textContent=gcal?(tf19Error?'Calendar: retry needed':'Calendar connected'):'Connect Calendar';
+  btn.title=tf19Error||tf19Last||'Google Calendar';
+  if(sync)sync.style.display=gcal?'inline-flex':'none';
+}
+function tf19Date(x){
+  if(x?.date)return {date:x.date,time:''};
+  if(!x?.dateTime)return {date:'',time:''};
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(x.dateTime));
+  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  return {date:p.year+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute};
+}
+function tf19PreviousDay(d){return new Date(Date.parse(d)-86400000).toISOString().slice(0,10);}
+async function tf19Refresh(showToast=false){
+  if(tf19Busy||!document.documentElement.classList.contains('tf-auth-ok'))return;
+  const gen=tf19Generation;tf19Busy=true;
+  try{
+    const s=await tf19Call('status');if(gen!==tf19Generation)return;
+    gcal=s.connected?{email:s.email}:null;tf19Selected=s.taskCalendar||'';
+    if(!gcal){const hadEvents=tf19Events.length;tf19Events=[];tf19Range=null;tf19Error='';updateGCalUI();if(hadEvents)refreshActive();return;}
+    const data=await tf19Call('events');if(gen!==tf19Generation)return;
+    const next=data.events.map(e=>{
+      const start=tf19Date(e.start),end=tf19Date(e.end),allDay=!!e.start?.date;
+      return {...e,date:start.date,endDate:allDay?tf19PreviousDay(end.date):(end.time==='00:00'?tf19PreviousDay(end.date):end.date),time:start.time,endTime:end.time,allDay,source:'gcal',synced:true};
+    }).filter(e=>e.date);
+    tf19Events=next;tf19Range={min:tf19Date({dateTime:data.min}).date,max:tf19Date({dateTime:data.max}).date};
+    tf19Last='Updated '+new Date().toLocaleTimeString('en-SG');tf19Error='';updateGCalUI();refreshActive();
+    if(showToast)toast('Google Calendar refreshed','ok');
+  }catch(e){if(gen===tf19Generation){tf19Error=e.message;updateGCalUI();if(showToast)toast(e.message,'warn');}}
+  finally{tf19Busy=false;}
+}
+async function openGCalModal(){
   const modal=document.getElementById('gcalModal');
-  if(gcal&&gcal.accessToken){
-    modal.innerHTML=`
-      <div class="modal-title">Google Calendar</div>
-      <div style="font-size:13px;color:#718096;margin-bottom:18px;line-height:1.7">Connected as <strong style="color:#1a202c">${gcal.email||'your account'}</strong><br>Tasks and events with dates sync automatically.</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
-        <button class="btn" onclick="syncAllPending()">↑ Sync all unsynced items</button>
-        <button class="btn" onclick="importFromGCal()">↓ Import from Google Calendar</button>
-        <button class="btn" onclick="ensureFresh().then(ok=>{if(ok)toast('Auth refreshed','ok')})">⟳ Refresh auth token</button>
-      </div>
-      <div class="mac">
-        <button class="mbtn cancel" onclick="closeGCalModal()">Close</button>
-        <button class="mbtn" style="background:#fff5f5;color:#9b2c2c;border-color:#fed7d7" onclick="disconnectGCal()">Disconnect</button>
-      </div>`;
-  } else {
-    modal.innerHTML=`
-      <div class="modal-title">Connect Google Calendar</div>
-      <div style="font-size:13px;color:#718096;margin-bottom:16px;line-height:1.6">Full two-way sync using the official Google Calendar API. One-time setup in 4 steps.</div>
-      <div class="steps">
-        <div class="step"><div class="stn">1</div><div><div class="stt">Create OAuth credentials</div><div class="std">Go to console.cloud.google.com → APIs & Services → Credentials → Create OAuth 2.0 Client ID → Web application</div></div></div>
-        <div class="step"><div class="stn">2</div><div><div class="stt">Add authorised redirect URI</div><div class="stc">${window.location.origin}/oauth-callback.html</div></div></div>
-        <div class="step"><div class="stn">3</div><div><div class="stt">Enable Google Calendar API</div><div class="std">APIs & Services → Library → search "Google Calendar API" → Enable</div></div></div>
-        <div class="step"><div class="stn">4</div><div><div class="stt">Paste your credentials below</div></div></div>
-      </div>
-      <div class="form-grid">
-        <div class="ff full"><label class="flbl">Client ID</label><input id="cid" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${gcal&&gcal.clientId||''}"/></div>
-        <div class="ff full"><label class="flbl">Client Secret</label><input id="csec" type="password" placeholder="GOCSPX-…" value="${gcal&&gcal.clientSecret||''}"/></div>
-      </div>
-      <div class="mac">
-        <button class="mbtn cancel" onclick="closeGCalModal()">Cancel</button>
-        <button class="mbtn save" onclick="startOAuth()">Authorize with Google →</button>
-      </div>`;
-  }
+  modal.innerHTML='<div class="modal-title">Google Calendar</div><p>Loading connection…</p>';
   document.getElementById('gcalOv').classList.add('show');
+  try{
+    const s=await tf19Call('status');gcal=s.connected?{email:s.email}:null;tf19Selected=s.taskCalendar||'';updateGCalUI();
+    if(!s.connected){
+      modal.innerHTML='<div class="modal-title">Connect Google Calendar</div><p style="line-height:1.6">Sign in with the same Google account. Appointments will appear automatically; no existing tasks will be uploaded.</p><div class="mac"><button class="mbtn cancel" onclick="closeGCalModal()">Cancel</button><button class="mbtn save" onclick="startOAuth()">Connect Google Calendar</button></div>';
+      return;
+    }
+    modal.innerHTML='<div class="modal-title">Google Calendar</div><p>Connected as '+esc(s.email)+'</p><p style="line-height:1.6">Appointments refresh while TaskFlow is open. Choose a separate TaskFlow Tasks calendar to publish tasks individually.</p><div id="tf19CalendarPicker"></div><p>'+esc(tf19Error||tf19Last||'Ready to refresh')+'</p><div class="mac"><button class="mbtn cancel" onclick="closeGCalModal()">Close</button><button class="mbtn" onclick="tf19Refresh(true)">Refresh events</button><button class="mbtn" onclick="disconnectGCal()">Disconnect</button></div>';
+    const picker=modal.querySelector('#tf19CalendarPicker');
+    if(tf19Selected){picker.textContent='TaskFlow Tasks calendar selected.';return;}
+    const list=await tf19Call('calendars');if(!picker.isConnected)return;
+    const select=document.createElement('select');select.style.width='100%';
+    const choices=list.calendars.filter(c=>c.title==='TaskFlow Tasks'&&!c.primary&&c.role==='owner');
+    if(!choices.length){picker.textContent='Create a new calendar named TaskFlow Tasks in Google Calendar, then reopen this panel.';return;}
+    choices.forEach(c=>{const option=document.createElement('option');option.value=c.id;option.textContent=c.title+' ('+c.id.slice(0,12)+'…)';select.append(option);});
+    const saveBtn=document.createElement('button');saveBtn.className='btn';saveBtn.textContent='Use this task calendar';saveBtn.onclick=async()=>{try{await tf19Call('select',{id:select.value});openGCalModal();}catch(e){toast(e.message,'warn');}};
+    picker.append(select,saveBtn);
+  }catch(e){modal.innerHTML='<div class="modal-title">Calendar unavailable</div><p>'+esc(e.message)+'</p><div class="mac"><button class="mbtn cancel" onclick="closeGCalModal()">Close</button></div>';}
 }
 function closeGCalModal(){document.getElementById('gcalOv').classList.remove('show');}
-
-function genV(){const a=new Uint8Array(32);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');}
-async function pkce(v){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');}
-
-async function startOAuth(){
-  const cid=document.getElementById('cid').value.trim();
-  const csec=document.getElementById('csec').value.trim();
-  if(!cid){toast('Enter Client ID','warn');return;}
-  if(!csec){toast('Enter Client Secret','warn');return;}
-  gcal={clientId:cid,clientSecret:csec};save();
-  const v=genV(),ch=await pkce(v);
-  sessionStorage.setItem('gcv',v);
-  const st=Math.random().toString(36).slice(2);
-  sessionStorage.setItem('gcs',st);
-  const p=new URLSearchParams({client_id:cid,redirect_uri:window.location.origin+'/oauth-callback.html',
-    response_type:'code',scope:SCOPES,access_type:'offline',prompt:'consent',
-    state:st,code_challenge:ch,code_challenge_method:'S256'});
-  const popup=window.open('https://accounts.google.com/o/oauth2/v2/auth?'+p,'gcal','width=520,height=620,menubar=no,toolbar=no');
-  if(!popup){toast('Allow popups for this site and try again','warn');return;}
-  closeGCalModal();toast('Complete authorization in the popup window…','');
-}
-function handleOAuthMsg(e){
-  if(e.origin!==window.location.origin)return;
-  if(!e.data||e.data.type!=='gcal_oauth')return;
-  const{code,state,error}=e.data;
-  if(error){toast('Auth failed: '+error,'err');return;}
-  if(state!==sessionStorage.getItem('gcs')){toast('State mismatch — please retry','err');return;}
-  exchangeCode(code,sessionStorage.getItem('gcv'));
-}
-async function exchangeCode(code,v){
-  toast('Connecting to Google…','');
-  try{
-    const r=await fetch('https://oauth2.googleapis.com/token',{
-      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:new URLSearchParams({code,client_id:gcal.clientId,client_secret:gcal.clientSecret,
-        redirect_uri:window.location.origin+'/oauth-callback.html',
-        grant_type:'authorization_code',code_verifier:v})});
-    const d=await r.json();
-    if(d.error)throw new Error(d.error_description||d.error);
-    gcal.accessToken=d.access_token;
-    gcal.refreshToken=d.refresh_token||gcal.refreshToken;
-    gcal.expiry=Date.now()+(d.expires_in-60)*1000;
-    const ui=await(await fetch('https://www.googleapis.com/oauth2/v2/userinfo',{headers:{Authorization:'Bearer '+gcal.accessToken}})).json();
-    gcal.email=ui.email;
-    save();updateGCalUI();
-    let cnt=0;
-    for(const t of tasks){if(!t.synced&&(t.dueDate||t.startDate)){await pushTask(t);cnt++;}}
-    for(const e of calEvs){if(!e.synced&&e.date){await pushCalEv(e);cnt++;}}
-    save();refreshActive();
-    toast(`🗓 Connected as ${gcal.email}${cnt?' — '+cnt+' items synced':''}`, 'ok');
-  }catch(err){toast('Connection failed: '+err.message,'err');}
-}
-async function ensureFresh(){
-  if(!gcal)return false;
-  if(gcal.expiry&&Date.now()<gcal.expiry)return true;
-  if(!gcal.refreshToken){toast('Session expired — please reconnect','err');gcal.accessToken=null;save();updateGCalUI();return false;}
-  try{
-    const r=await fetch('https://oauth2.googleapis.com/token',{
-      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:new URLSearchParams({refresh_token:gcal.refreshToken,client_id:gcal.clientId,
-        client_secret:gcal.clientSecret,grant_type:'refresh_token'})});
-    const d=await r.json();if(d.error)throw new Error(d.error);
-    gcal.accessToken=d.access_token;
-    gcal.expiry=Date.now()+(d.expires_in-60)*1000;
-    save();return true;
-  }catch(e){toast('Token refresh failed','err');return false;}
-}
-function disconnectGCal(){
-  if(!confirm('Disconnect Google Calendar? Tasks will remain but sync status will reset.'))return;
-  gcal=null;
-  tasks.forEach(t=>{t.synced=false;t.gcalId=null;t.calUrl=null;});
-  calEvs.forEach(e=>{e.synced=false;e.gcalId=null;e.calUrl=null;});
-  save();updateGCalUI();refreshActive();closeGCalModal();toast('Disconnected from Google Calendar','');
-}
-
-/* ════════════════════════════════════════════
-   GCAL PUSH / PULL
-════════════════════════════════════════════ */
-async function pushTask(task){
-  const ok=await ensureFresh();if(!ok)return;
-  const sd=task.startDate||task.dueDate;
-  const ed=task.dueDate||task.startDate;
-  if(!sd)return;
-  const nxt=d=>{const dt=new Date(d+'T00:00:00');dt.setDate(dt.getDate()+1);return dt.toISOString().split('T')[0];};
-  const body={summary:task.title,
-    description:[(task.tags||[]).length?'Tags: '+(task.tags||[]).join(', '):'','Priority: '+task.priority,'Status: '+(task.status||'Open'),'From TaskFlow Dashboard'].filter(Boolean).join('\n'),
-    start:{date:sd},end:{date:nxt(ed)},
-    colorId:task.priority==='Hi'?'11':task.priority==='Med'?'5':'7'};
-  try{
-    const method=task.gcalId?'PUT':'POST';
-    const url=task.gcalId?`https://www.googleapis.com/calendar/v3/calendars/primary/events/${task.gcalId}`:'https://www.googleapis.com/calendar/v3/calendars/primary/events';
-    const r=await fetch(url,{method,headers:{Authorization:'Bearer '+gcal.accessToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(r.status===401){gcal.expiry=0;return pushTask(task);}
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const ev=await r.json();task.synced=true;task.gcalId=ev.id;task.calUrl=ev.htmlLink;
-  }catch(e){console.error('Task push error',e);}
-}
-async function pushCalEv(ev){
-  const ok=await ensureFresh();if(!ok)return;
-  const nxt=d=>{const dt=new Date(d+'T00:00:00');dt.setDate(dt.getDate()+1);return dt.toISOString().split('T')[0];};
-  const start=ev.time?{dateTime:ev.date+'T'+ev.time+':00',timeZone:'Asia/Singapore'}:{date:ev.date};
-  const end=ev.endTime?{dateTime:(ev.endDate||ev.date)+'T'+ev.endTime+':00',timeZone:'Asia/Singapore'}:{date:nxt(ev.endDate||ev.date)};
-  try{
-    const method=ev.gcalId?'PUT':'POST';
-    const url=ev.gcalId?`https://www.googleapis.com/calendar/v3/calendars/primary/events/${ev.gcalId}`:'https://www.googleapis.com/calendar/v3/calendars/primary/events';
-    const r=await fetch(url,{method,headers:{Authorization:'Bearer '+gcal.accessToken,'Content-Type':'application/json'},body:JSON.stringify({summary:ev.title,start,end})});
-    if(r.status===401){gcal.expiry=0;return pushCalEv(ev);}
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const res=await r.json();ev.synced=true;ev.gcalId=res.id;ev.calUrl=res.htmlLink;ev.source='gcal';
-  }catch(e){console.error('Cal ev push error',e);}
+async function startOAuth(){try{const d=await tf19Call('connect');location.assign(d.url);}catch(e){toast(e.message,'warn');}}
+function handleOAuthMsg(){}
+async function disconnectGCal(){
+  if(!confirm('Disconnect Calendar access? No Google events or TaskFlow tasks will be deleted.'))return;
+  try{await tf19Call('disconnect');tf19Clear();refreshActive();closeGCalModal();toast('Calendar disconnected','ok');}catch(e){toast(e.message,'warn');}
 }
 async function manualSyncTask(id){
-  const t=tasks.find(t=>t.id===id||t.id==id);if(!t)return;
-  if(!gcal){openGCalModal();return;}
-  if(!t.dueDate&&!t.startDate){toast('Add a date to this task first','warn');return;}
-  toast('Syncing to Google Calendar…','');
-  await pushTask(t);save();refreshActive();
-  toast(t.synced?'🗓 Synced to Google Calendar!':'Sync failed — check console','ok');
-}
-async function syncAllPending(){
-  if(!gcal){toast('Connect Google Calendar first','warn');return;}
-  let cnt=0;
-  for(const t of tasks){if(!t.synced&&(t.dueDate||t.startDate)){await pushTask(t);cnt++;}}
-  for(const e of calEvs){if(!e.synced&&e.date){await pushCalEv(e);cnt++;}}
-  save();refreshActive();closeGCalModal();
-  toast(`🗓 Synced ${cnt} item(s) to Google Calendar`,'ok');
-}
-async function importFromGCal(){
-  const ok=await ensureFresh();if(!ok)return;
-  toast('Importing from Google Calendar…','');
+  const t=tasks.find(t=>String(t.id)===String(id));if(!t)return;
+  if(!gcal||!tf19Selected){openGCalModal();return;}
+  if(!t.dueDate&&!t.startDate){toast('Add a date first','warn');return;}
+  if(t.gcalId&&!confirm('This task has an older Google Calendar link. Publishing may create a separate calendar entry. Continue only if you reviewed the old entry.'))return;
+  if(!confirm('Publish or update this task in the dedicated TaskFlow Tasks calendar? Its existing calendar date and title will be replaced.'))return;
   try{
-    const now=new Date(),max=new Date(now);max.setMonth(max.getMonth()+3);
-    const r=await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(now.toISOString())}&timeMax=${encodeURIComponent(max.toISOString())}&singleEvents=true&maxResults=100`,
-      {headers:{Authorization:'Bearer '+gcal.accessToken}});
-    const d=await r.json();if(!d.items)throw new Error('No items');
-    // Google Calendar colorId → hex mapping
-    const GCAL_COLORS = {
-      '1':'#a4bdfc','2':'#7ae7bf','3':'#dbadff','4':'#ff887c',
-      '5':'#fbd75b','6':'#ffb878','7':'#46d6db','8':'#e1e1e1',
-      '9':'#5484ed','10':'#51b749','11':'#dc2127'
-    };
-    let added=0;
-    for(const ev of d.items){
-      if(calEvs.some(e=>e.gcalId===ev.id)||!ev.summary)continue;
-      const evColor = ev.colorId ? (GCAL_COLORS[ev.colorId]||'#0288D1') : '#0288D1';
-      calEvs.push({id:'gcal_'+ev.id,title:ev.summary,
-        date:ev.start?.date||ev.start?.dateTime?.split('T')[0]||'',
-        endDate:ev.end?.date||ev.end?.dateTime?.split('T')[0]||'',
-        time:ev.start?.dateTime?.split('T')[1]?.slice(0,5)||'',
-        endTime:ev.end?.dateTime?.split('T')[1]?.slice(0,5)||'',
-        color:evColor,calLabel:ev.organizer?.displayName||'',
-        gcalId:ev.id,calUrl:ev.htmlLink,source:'gcal',synced:true});
-      added++;
-    }
-    save();refreshActive();closeGCalModal();
-    toast(`↓ Imported ${added} event(s) from Google Calendar`,'ok');
-  }catch(e){toast('Import failed: '+e.message,'err');}
+    const d=await tf19Call('publish',{task:{id:t.id,title:t.title,startDate:t.startDate,dueDate:t.dueDate,done:t.done}});
+    toast('Task published to Google Calendar','ok');
+    if(t.gcalId&&t.gcalId!==d.eventId)toast('An older calendar copy may exist. Review it manually.','warn');
+  }catch(e){toast(e.message,'warn');}
 }
+async function syncAllPending(){await tf19Refresh(true);}
+async function importFromGCal(){await tf19Refresh(true);}
+function tf19OpenEvent(id){
+  const e=tf19Events.find(x=>String(x.id)===String(id));if(!e)return;
+  const modal=document.getElementById('evModal');
+  if(!modal)return;
+  modal.innerHTML='<div class="modal-title">Google Calendar event</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.date)+' '+esc(e.time)+' – '+esc(e.endDate)+' '+esc(e.endTime)+'</p><p>'+esc(e.location)+'</p><p>'+esc(e.calLabel)+'</p><div class="mac"><button class="mbtn cancel" onclick="closeEvModal()">Close</button><button class="mbtn save" id="tf19OpenGoogle">Open in Google Calendar</button></div>';
+  modal.querySelector('#tf19OpenGoogle').onclick=()=>{if(e.calUrl)window.open(e.calUrl,'_blank','noopener,noreferrer');else toast('Google link unavailable','warn');};
+  document.getElementById('evOv').classList.add('show');
+}
+window.addEventListener('tf19-workspace-ready',()=>{tf19Refresh();const p=new URL(location.href);if(p.searchParams.has('calendar')){toast(p.searchParams.get('calendar')==='connected'?'Calendar authorization complete':'Calendar authorization failed. Reconnect.','');p.searchParams.delete('calendar');history.replaceState(null,'',p);}});
+setInterval(()=>{if(!document.hidden)tf19Refresh();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tf19Refresh();});
 
 /* ════════════════════════════════════════════
    AI ASSISTANT
@@ -9757,7 +9648,7 @@ function tf15CalWeekBadge(d){const x=tf15CalISOWeek(d);return `<span class="tf15
 function tf15CalItems(date){
   const items=[];
   tasks.forEach(t=>{if(t.dueDate===date)items.push({kind:'task',id:String(t.id),title:t.title,time:'',meta:'Task due · '+(t.priority==='Hi'?'High':t.priority==='Lo'?'Low':'Medium')+' priority',high:t.priority==='Hi',done:!!t.done})});
-  calEvs.forEach(e=>{if(e.date && e.date<=date && (e.endDate||e.date)>=date)items.push({kind:'event',id:String(e.id),title:e.title||'Event',time:e.allDay?'':(e.time||''),endTime:e.endTime||'',startDate:e.date,endDate:e.endDate||e.date,meta:(e.allDay?'All-day':((e.time||'')+(e.endTime?' – '+e.endTime:'')))+' · Calendar event',high:false,done:false})});
+  tf19VisibleEvents().forEach(e=>{if(e.date && e.date<=date && (e.endDate||e.date)>=date)items.push({kind:'event',id:String(e.id),title:e.title||'Event',time:e.allDay?'':(e.time||''),endTime:e.endTime||'',startDate:e.date,endDate:e.endDate||e.date,meta:(e.allDay?'All-day':((e.time||'')+(e.endTime?' – '+e.endTime:'')))+' · Calendar event',high:false,done:false})});
   // User-planned blocks live in dp_blocks, not calEvs. Include them without
   // converting them to calendar events or duplicating their storage.
   _timeBlocks.filter(b=>b.date===date).forEach(b=>{
@@ -9821,7 +9712,7 @@ function tf15CalendarRender(){
       const weekFirst=localStr(dates[0]),weekLast=localStr(dates[6]);
       // A continuous calendar event occupies one horizontal bar per week, never one card per date.
       // Recurring single-date events are left untouched and remain separate entries.
-      const longEvents=calEvs.filter(ev=>ev&&ev.date&&ev.endDate&&ev.endDate>ev.date&&ev.date<=weekLast&&ev.endDate>=weekFirst);
+      const longEvents=tf19VisibleEvents().filter(ev=>ev&&ev.date&&ev.endDate&&ev.endDate>ev.date&&ev.date<=weekLast&&ev.endDate>=weekFirst);
       const spans=longEvents.map(ev=>{
         const from=ev.date>weekFirst?ev.date:weekFirst,to=ev.endDate<weekLast?ev.endDate:weekLast;
         let firstIndex=dates.findIndex(d=>localStr(d)===from);
@@ -9995,7 +9886,7 @@ document.addEventListener('click',function(e){
   if(!e.target.closest('#tf1511CreateMenu, #tf1511CreateButton'))tf1511CloseCreate();
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape')tf1511CloseCreate()});
-document.addEventListener('click',function(e){const root=e.target.closest('#tf15calBody');if(!root)return;const item=e.target.closest('[data-cal-kind]');if(item){const id=item.dataset.calId;if(item.dataset.calKind==='task')openTaskDetail(id);else if(item.dataset.calKind==='block')openTBDetail(id);else{const record=calEvs.find(x=>String(x.id)===String(id));if(record)openEditCalEvent(record.id)}return;}const slot=e.target.closest('.tf1511-slot');if(slot){tf1511QuickCreate(slot.dataset.calDate,tf1511SlotStart(slot,e));return;}const cell=e.target.closest('.tf1511-cell');if(cell){if(e.target.closest('.tf15cal-date-label')){tf15CalendarJump(cell.dataset.createDate);tf15CalendarSetView('day');return;}tf1511QuickCreate(cell.dataset.createDate,'');return;}const dateEl=e.target.closest('[data-cal-date]');if(dateEl){tf15CalendarJump(dateEl.dataset.calDate);tf15CalendarSetView('day')}});
+document.addEventListener('click',function(e){const root=e.target.closest('#tf15calBody');if(!root)return;const item=e.target.closest('[data-cal-kind]');if(item){const id=item.dataset.calId;if(item.dataset.calKind==='task')openTaskDetail(id);else if(item.dataset.calKind==='block')openTBDetail(id);else{if(tf19Events.some(x=>String(x.id)===String(id))){tf19OpenEvent(id)}else{const record=calEvs.find(x=>String(x.id)===String(id));if(record)openEditCalEvent(record.id)}}return;}const slot=e.target.closest('.tf1511-slot');if(slot){tf1511QuickCreate(slot.dataset.calDate,tf1511SlotStart(slot,e));return;}const cell=e.target.closest('.tf1511-cell');if(cell){if(e.target.closest('.tf15cal-date-label')){tf15CalendarJump(cell.dataset.createDate);tf15CalendarSetView('day');return;}tf1511QuickCreate(cell.dataset.createDate,'');return;}const dateEl=e.target.closest('[data-cal-date]');if(dateEl){tf15CalendarJump(dateEl.dataset.calDate);tf15CalendarSetView('day')}});
 
 
 /* Sprint 1.5.16: Microsoft Project-inspired timeline. Read-only scheduling; source tasks remain unchanged. */
