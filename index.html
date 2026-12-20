@@ -2711,6 +2711,42 @@ html.dark-mode .tf1523-dialog{background:#1b3049;color:#f5f8ff}html.dark-mode .t
 .tf1524-actions button.primary,.tf1524-undo button{background:#2879d7;color:#fff;border-color:#2879d7}
 .tf1524-undo{position:fixed;bottom:24px;right:24px;z-index:10025;display:flex;align-items:center;gap:12px;background:#142c49;color:#fff;padding:13px 16px;border-radius:10px;box-shadow:0 10px 35px rgba(0,0,0,.3);max-width:calc(100vw - 30px)}
 
+/* 1.9.1 — keep date/deadline bands outside the timed scrolling surface. */
+#pane-calendar.tf191-timed{min-height:0;overflow:hidden}
+#pane-calendar.tf191-timed .tf15cal-shell{height:100%;min-height:0;display:flex;flex-direction:column;padding:10px 20px 12px}
+#pane-calendar.tf191-timed .tf15cal-head{display:none}
+#pane-calendar.tf191-timed .tf15cal-bar{position:relative;top:auto;flex-shrink:0;flex-wrap:wrap;padding:9px 12px}
+#pane-calendar.tf191-timed .tf15cal-legend{flex-shrink:0;min-height:0;padding:6px 12px}
+#pane-calendar.tf191-timed .tf15cal-body{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+#pane-calendar .tf191-week-x{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;display:flex;flex-direction:column}
+#pane-calendar .tf155-week-planner{flex:1;min-height:0;min-width:610px;display:flex;flex-direction:column}
+#pane-calendar .tf155-week-planner.tf155-seven{min-width:820px}
+#pane-calendar .tf155-week-head,#pane-calendar .tf155-all-day,#pane-calendar .tf155-week-track{min-width:0;grid-template-columns:64px repeat(var(--tf155-count),minmax(0,1fr))}
+#pane-calendar .tf155-week-head,#pane-calendar .tf155-all-day{flex-shrink:0;overflow-y:hidden;scrollbar-gutter:stable}
+#pane-calendar .tf155-week-subtitle{display:none}
+#pane-calendar .tf155-day-title{padding:7px 4px;font-size:12px}
+#pane-calendar .tf155-day-title b{font-size:17px;margin:2px auto 0}
+#pane-calendar .tf155-day-title.today b{width:26px;height:26px}
+#pane-calendar .tf155-all-day{min-height:38px;max-height:132px;overflow-y:auto}
+#pane-calendar .tf155-all-day-cell{padding:4px}
+#pane-calendar .tf155-week-scroll,#pane-calendar .tf158-day-scroll{flex:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior:contain}
+#pane-calendar .tf191-deadlines{flex-shrink:0;width:100%;max-width:none;max-height:min(32%,210px);overflow-y:auto;margin:0;padding:8px 12px!important;border-bottom:1px solid var(--tfcal-rule)}
+#pane-calendar .tf191-deadlines .tf15cal-group-head{margin-bottom:6px}
+#pane-calendar .tf191-deadlines .tf15cal-agenda-row{padding:6px 9px;margin-bottom:4px}
+#pane-calendar .tf191-deadlines .tf15cal-strip{min-height:25px}
+#pane-calendar .tf191-deadlines .tf15cal-agenda-row strong{margin-bottom:2px}
+#pane-calendar .tf15cal-day-head{display:none}
+#pane-calendar .tf1510-week-end-label{flex-shrink:0;padding:4px}
+@media(max-width:760px){
+ #pane-calendar.tf191-timed{overflow:visible;height:auto}
+ #pane-calendar.tf191-timed .tf15cal-shell{height:auto;padding:8px}
+ #pane-calendar.tf191-timed .tf15cal-body{flex:none;height:min(72dvh,680px);min-height:340px}
+ #pane-calendar .tf155-week-planner{min-width:610px}
+ #pane-calendar .tf155-week-planner.tf155-seven{min-width:820px}
+ #pane-calendar .tf191-deadlines{max-height:140px}
+}
+@media(max-height:520px) and (min-width:761px){#pane-calendar.tf191-timed .tf15cal-shell{padding:2px 8px}#pane-calendar.tf191-timed .tf15cal-legend{display:none}}
+
 </style>
 <style>
 html:not(.tf-auth-ok) body > :not(#tfAuthGate){display:none!important}
@@ -2961,7 +2997,7 @@ html.tf-auth-ok #tfAuthGate{display:none!important}
     </header>
     <div class="tf15cal-bar">
       <div class="tf15cal-nav"><button onclick="tf15CalendarMove(-1)" aria-label="Previous period">‹</button><button class="tf15cal-today" onclick="tf15CalendarToday()">Today</button><button onclick="tf15CalendarMove(1)" aria-label="Next period">›</button><strong id="tf15calRange"></strong><span class="tf15cal-current-week" id="tf15calWeekIndicator" title="ISO week number"></span></div>
-      <div class="tf15cal-bar-right"><button type="button" class="tf155-weekend-btn" id="tf155WeekendBtn" onclick="tf155ToggleWeekend()" title="Switch between five and seven days">Mon–Fri</button><input type="date" id="tf15calDate" aria-label="Jump to date" onchange="tf15CalendarJump(this.value)"><div class="tf15cal-segments" role="group" aria-label="Calendar views"><button data-cal-view="day" onclick="tf15CalendarSetView('day')">Day</button><button data-cal-view="week" onclick="tf15CalendarSetView('week')">Week</button><button data-cal-view="month" onclick="tf15CalendarSetView('month')">Month</button><button data-cal-view="agenda" onclick="tf15CalendarSetView('agenda')">Agenda</button><button data-cal-view="timeline" onclick="tf15CalendarSetView('timeline')">Timeline</button></div></div>
+      <div class="tf15cal-bar-right"><button type="button" class="tf155-weekend-btn" id="tf155WeekendBtn" onclick="tf155ToggleWeekend()" title="Switch between five and seven days">7 days</button><input type="date" id="tf15calDate" aria-label="Jump to date" onchange="tf15CalendarJump(this.value)"><div class="tf15cal-segments" role="group" aria-label="Calendar views"><button data-cal-view="day" onclick="tf15CalendarSetView('day')">Day</button><button data-cal-view="week" onclick="tf15CalendarSetView('week')">Week</button><button data-cal-view="month" onclick="tf15CalendarSetView('month')">Month</button><button data-cal-view="agenda" onclick="tf15CalendarSetView('agenda')">Agenda</button><button data-cal-view="timeline" onclick="tf15CalendarSetView('timeline')">Timeline</button></div></div>
     </div>
     <div class="tf15cal-legend"><span><i class="tf15cal-dot task"></i> Tasks</span><span><i class="tf15cal-dot event"></i> Events</span><span><i class="tf15cal-dot high"></i> High priority</span><span class="tf15cal-legend-note">Select an entry to view or edit it</span></div>
     <div id="tf15calBody" class="tf15cal-body" aria-live="polite"></div>
@@ -7851,6 +7887,7 @@ function toggleSubtaskDone(taskId, stId){
    CALENDAR EVENT CRUD
 ════════════════════════════════════════════ */
 function openNewCalEvent(dateStr){
+  window._editingCalId=null;
   document.getElementById('evModal').innerHTML=`
     <div class="modal-title">Add calendar event</div>
     <div class="form-grid">
@@ -7940,6 +7977,7 @@ function openNewCalEvent(dateStr){
     </div>
     <div class="mac">
       <button class="mbtn cancel" onclick="closeEvModal()">Cancel</button>
+      <button class="mbtn" type="button" id="tf191PublishEvent" title="Publish to the dedicated TaskFlow Tasks calendar" onclick="saveCalEvent(true)">Save &amp; publish to Google</button>
       <button class="mbtn save" onclick="saveCalEvent()">Add event</button>
     </div>`;
   window._evCol='#1a3a5c';
@@ -8130,8 +8168,11 @@ function openEditCalEvent(id){
       if(allDayEl){ allDayEl.checked=c.allDay||false; toggleEvAllDay(c.allDay||false); }
       window._evCol = c.color||'#1a3a5c';
       window._editingCalId = id;
-      const saveBtn = document.querySelector('.mbtn.save');
+      const saveBtn = document.querySelector('#evModal .mbtn.save');
       if(saveBtn) saveBtn.textContent = 'Update event';
+      const pubBtn=document.getElementById('tf191PublishEvent');
+      if(pubBtn&&c.tf191Published)pubBtn.textContent='Save & update Google';
+      if(c.tf191Published){const status=document.createElement('p');status.className='caption';status.style.cssText='font-size:12px;margin:8px 0;color:var(--text-3,#64748b)';status.textContent=c.tf191Pending?'Google copy needs updating.':'Previously published to Google Calendar.';pubBtn?.parentElement?.before(status);}
       // Highlight the matching calendar label
       document.querySelectorAll('.ev-cal-option').forEach(opt=>{
         opt.classList.remove('selected');
@@ -8141,7 +8182,7 @@ function openEditCalEvent(id){
   }, 200);
 }
 
-function saveCalEvent(){
+async function saveCalEvent(publish=false){
   const title=document.getElementById('evTitle').value.trim();
   const date=document.getElementById('evDate').value;
   if(!title||!date){toast('Title and date are required','warn');return;}
@@ -8163,11 +8204,20 @@ function saveCalEvent(){
   }
 
   const isEdit = window._editingCalId;
-  const ev={id:isEdit||('ev_'+Date.now()),title,date,endDate,
+  const existing=isEdit?calEvs.find(e=>e.id===isEdit):null;
+  if(publish){
+    const start=document.getElementById('evTime').value, end=document.getElementById('evEndTime').value;
+    if(endDate<date||(!allDay&&(!start||!end||endDate+'T'+end<=date+'T'+start))){toast('Check the start and end dates/times before publishing.','warn');return;}
+    if(!gcal||!tf19Selected){toast('Connect and select TaskFlow Tasks calendar first. Your event has not been saved.','warn');return;}
+    if((repeat&&!isEdit)||existing?.source==='gcal'||existing?.gcalId){toast('Publish a single local event without an older Google link.','warn');return;}
+    if(!confirm('Save and publish this event to the dedicated TaskFlow Tasks calendar? Only its title and date/time will be sent.'))return;
+  }
+  const ev={...(existing||{}),id:isEdit||('ev_'+Date.now()),title,date,endDate,
     time:allDay?'':document.getElementById('evTime').value,
     endTime:allDay?'':document.getElementById('evEndTime').value,
     allDay,repeat,repeatEvery,repeatEndDate,repeatCount,notif,location,desc,
     color:window._evCol||'#1a3a5c',calLabel:window._evCalLabel||'',gcalId:null,calUrl:null,source:'local',synced:false};
+  if(existing?.tf191Published)ev.tf191Pending=true;
 
   // Handle recurring — create multiple events
   if(isEdit){
@@ -8186,6 +8236,7 @@ function saveCalEvent(){
 
   save();refreshActive();
   closeEvModal();
+  if(publish)await tf191PublishLocalEvent(ev.id);
 }
 
 function generateRecurringEvents(baseEv){
@@ -8259,7 +8310,7 @@ function openEvDetail(id,type){
   }
   document.getElementById('evOv').classList.add('show');
 }
-function deleteCalEv(id){calEvs=calEvs.filter(e=>e.id!==id);save();refreshActive();toast('Event deleted','');}
+function deleteCalEv(id){if(calEvs.some(e=>e.id===id&&e.tf191Published)&&!confirm('Delete the local event only? Its Google Calendar copy must be removed separately.'))return;calEvs=calEvs.filter(e=>e.id!==id);save();refreshActive();toast('Event deleted','');}
 function closeEvModal(){document.getElementById('evOv').classList.remove('show');}
 
 function confirmDeleteRecurring(id, seriesId, date){
@@ -8276,6 +8327,8 @@ function executeRecurDelete(){
   const id = window._rdId;
   const seriesId = window._rdSeriesId;
   const date = window._rdDate;
+  const affected=calEvs.filter(e=>opt==='this'?e.id===id:opt==='following'?e.seriesId===seriesId&&e.date>=date:e.seriesId===seriesId);
+  if(affected.some(e=>e.tf191Published)&&!confirm('Delete local events only? Published Google copies must be removed separately.'))return;
   if(opt === 'this'){
     calEvs = calEvs.filter(e => e.id !== id);
     toast('Event deleted','ok');
@@ -8331,7 +8384,7 @@ function refreshActive(){
 /* ════════════════════════════════════════════
    GOOGLE CALENDAR OAuth
 ════════════════════════════════════════════ */
-/* TaskFlow 1.9.0 secure calendar preview — tokens remain on the server. */
+/* TaskFlow 1.9.1 secure calendar preview — tokens remain on the server. */
 let tf19Events=[],tf19Range=null,tf19Busy=false,tf19Last='',tf19Generation=0,tf19Selected='',tf19Error='';
 function tf19VisibleEvents(){
   const ids=new Set(tf19Events.map(e=>e.gcalId));
@@ -8392,7 +8445,7 @@ async function openGCalModal(){
       modal.innerHTML='<div class="modal-title">Connect Google Calendar</div><p style="line-height:1.6">Sign in with the same Google account. Appointments will appear automatically; no existing tasks will be uploaded.</p><div class="mac"><button class="mbtn cancel" onclick="closeGCalModal()">Cancel</button><button class="mbtn save" onclick="startOAuth()">Connect Google Calendar</button></div>';
       return;
     }
-    modal.innerHTML='<div class="modal-title">Google Calendar</div><p>Connected as '+esc(s.email)+'</p><p style="line-height:1.6">Appointments refresh while TaskFlow is open. Choose a separate TaskFlow Tasks calendar to publish tasks individually.</p><div id="tf19CalendarPicker"></div><p>'+esc(tf19Error||tf19Last||'Ready to refresh')+'</p><div class="mac"><button class="mbtn cancel" onclick="closeGCalModal()">Close</button><button class="mbtn" onclick="tf19Refresh(true)">Refresh events</button><button class="mbtn" onclick="disconnectGCal()">Disconnect</button></div>';
+    modal.innerHTML='<div class="modal-title">Google Calendar</div><p>Connected as '+esc(s.email)+'</p><p style="line-height:1.6">Appointments refresh while TaskFlow is open. Choose the separate TaskFlow Tasks calendar to publish tasks or local events individually.</p><div id="tf19CalendarPicker"></div><p>'+esc(tf19Error||tf19Last||'Ready to refresh')+'</p><div class="mac"><button class="mbtn cancel" onclick="closeGCalModal()">Close</button><button class="mbtn" onclick="tf19Refresh(true)">Refresh events</button><button class="mbtn" onclick="disconnectGCal()">Disconnect</button></div>';
     const picker=modal.querySelector('#tf19CalendarPicker');
     if(tf19Selected){picker.textContent='TaskFlow Tasks calendar selected.';return;}
     const list=await tf19Call('calendars');if(!picker.isConnected)return;
@@ -8422,6 +8475,22 @@ async function manualSyncTask(id){
     toast('Task published to Google Calendar','ok');
     if(t.gcalId&&t.gcalId!==d.eventId)toast('An older calendar copy may exist. Review it manually.','warn');
   }catch(e){toast(e.message,'warn');}
+}
+const tf191Publishing=new Set();
+async function tf191PublishLocalEvent(id){
+  const e=calEvs.find(x=>String(x.id)===String(id));
+  if(!e||tf191Publishing.has(String(id)))return;
+  const payload={id:e.id,title:e.title,date:e.date,endDate:e.endDate||e.date,time:e.time,endTime:e.endTime,allDay:!!e.allDay};
+  tf191Publishing.add(String(id));
+  const gen=tf19Generation;
+  try{
+    await tf19Call('publishEvent',{event:payload});
+    if(gen!==tf19Generation)return;
+    const current=calEvs.find(x=>String(x.id)===String(id));
+    if(current){current.tf191Published=true;current.tf191Pending=['title','date','endDate','time','endTime','allDay'].some(k=>String(current[k]??'')!==String(payload[k]??''));save();refreshActive();}
+    toast('Event published to Google Calendar','ok');
+  }catch(err){if(gen===tf19Generation)toast('Event saved locally. Google publish failed: '+err.message,'warn');}
+  finally{tf191Publishing.delete(String(id));}
 }
 async function syncAllPending(){await tf19Refresh(true);}
 async function importFromGCal(){await tf19Refresh(true);}
@@ -9615,7 +9684,7 @@ function toast(msg,type){
 /* Sprint 1.5 — unified calendar, reads existing tasks and calEvs; no new data keys */
 let tf1520TimelineNavigatePending=false;
 let tf15CalView='week';
-let tf155ShowWeekend=false;
+let tf155ShowWeekend=true;
 function tf155ToggleWeekend(){tf155ShowWeekend=!tf155ShowWeekend;tf15CalendarRender();}
 let tf15CalAnchor=new Date(); tf15CalAnchor.setHours(12,0,0,0);
 function tf15CalendarSelected(){return localStr(tf15CalAnchor)}
@@ -9647,8 +9716,8 @@ function tf15CalWeekBadge(d){const x=tf15CalISOWeek(d);return `<span class="tf15
 
 function tf15CalItems(date){
   const items=[];
-  tasks.forEach(t=>{if(t.dueDate===date)items.push({kind:'task',id:String(t.id),title:t.title,time:'',meta:'Task due · '+(t.priority==='Hi'?'High':t.priority==='Lo'?'Low':'Medium')+' priority',high:t.priority==='Hi',done:!!t.done})});
-  tf19VisibleEvents().forEach(e=>{if(e.date && e.date<=date && (e.endDate||e.date)>=date)items.push({kind:'event',id:String(e.id),title:e.title||'Event',time:e.allDay?'':(e.time||''),endTime:e.endTime||'',startDate:e.date,endDate:e.endDate||e.date,meta:(e.allDay?'All-day':((e.time||'')+(e.endTime?' – '+e.endTime:'')))+' · Calendar event',high:false,done:false})});
+  tasks.forEach(t=>{if((t.dueDate||t.startDate)===date)items.push({kind:'task',id:String(t.id),title:t.title,time:'',meta:'Task due · '+(t.priority==='Hi'?'High':t.priority==='Lo'?'Low':'Medium')+' priority',high:t.priority==='Hi',done:!!t.done})});
+  tf19VisibleEvents().forEach(e=>{if(e.date && e.date<=date && (e.endDate||e.date)>=date)items.push({kind:'event',id:String(e.id),title:e.title||'Event',time:e.allDay?'':(e.time||''),endTime:e.endTime||'',startDate:e.date,endDate:e.endDate||e.date,meta:(e.allDay?'All-day':((e.time||'')+(e.endTime?' – '+e.endTime:'')))+' · Calendar event'+(e.tf191Published?(e.tf191Pending?' · Google update needed':' · Published to Google'):'') ,high:false,done:false})});
   // User-planned blocks live in dp_blocks, not calEvs. Include them without
   // converting them to calendar events or duplicating their storage.
   _timeBlocks.filter(b=>b.date===date).forEach(b=>{
@@ -9675,6 +9744,17 @@ function tf15CalendarRender(){
   const root=document.getElementById('tf15calBody');if(!root)return;
   const timeline=document.getElementById('tf1515TimelinePanel');
   const isTimeline=tf15CalView==='timeline';
+  const pane=document.getElementById('pane-calendar');
+  const timedView=tf15CalView==='day'||tf15CalView==='week';
+  const wasTimed=pane.classList.contains('tf191-timed');
+  pane.classList.toggle('tf191-timed',timedView);
+  if(timedView&&!wasTimed)pane.scrollTop=0;
+  const viewKey=tf15CalView+':'+localStr(tf15CalAnchor)+':'+tf155ShowWeekend;
+  const keepScroll=root.dataset.tf191View===viewKey;
+  const prevY=keepScroll?(root.querySelector('.tf155-week-scroll,.tf158-day-scroll')?.scrollTop||0):0;
+  const prevX=keepScroll?(root.querySelector('.tf191-week-x')?.scrollLeft||0):0;
+  root.dataset.tf191View=viewKey;
+  const restoreScroll=()=>{const sc=root.querySelector('.tf155-week-scroll,.tf158-day-scroll');if(sc)sc.scrollTop=prevY;const x=root.querySelector('.tf191-week-x');if(x)x.scrollLeft=prevX;};
   if(timeline){timeline.hidden=!isTimeline;}
   root.hidden=isTimeline;
   const legend=document.querySelector('#pane-calendar .tf15cal-legend');
@@ -9776,17 +9856,17 @@ function tf15CalendarRender(){
       return {date:ds,day:d,allDay,blocks};
     });
     const columnsClass=tf155ShowWeekend?'tf155-seven':'';
-    let html=`<div class="tf155-week-planner ${columnsClass}"><div class="tf155-week-subtitle"><strong>Time-block planner</strong><span>30-minute grid · 06:00–24:00 · 24-hour time · ${tf155ShowWeekend?'7 days':'Monday–Friday'} · ${tf15CalWeekBadge(start)}</span></div>`;
-    html+=`<div class="tf155-week-head" style="--tf155-count:${columns.length}"><div class="tf155-corner">TIME</div>`+columns.map(c=>`<button type="button" class="tf155-day-title ${c.date===today?'today':''}" data-cal-date="${c.date}">${esc(c.day.toLocaleDateString('en-SG',{weekday:'short'}))}<b>${c.day.getDate()}</b></button>`).join('')+'</div>';
-    html+=`<div class="tf155-all-day" style="--tf155-count:${columns.length}"><div class="tf155-all-day-label">DUE / ALL-DAY</div>`+columns.map(c=>`<div class="tf155-all-day-cell">${c.allDay.slice(0,2).map(e=>tf15CalEntry(e,true)).join('')}${c.allDay.length>2?`<span class="tf15cal-more">+${c.allDay.length-2} more</span>`:''}</div>`).join('')+'</div>';
+    let html=`<div class="tf191-week-x"><div class="tf155-week-planner ${columnsClass}"><div class="tf155-week-subtitle"><strong>Time-block planner</strong><span>30-minute grid · 06:00–24:00 · 24-hour time · ${tf155ShowWeekend?'7 days':'Monday–Friday'} · ${tf15CalWeekBadge(start)}</span></div>`;
+    html+=`<div class="tf155-week-head" style="--tf155-count:${columns.length}"><div class="tf155-corner">TIME</div>`+columns.map(c=>`<button type="button" class="tf155-day-title ${c.date===today?'today':''}" data-cal-date="${c.date}" aria-label="${c.date}" title="${c.date}">${esc(c.day.toLocaleDateString('en-SG',{weekday:'short'}))}<b>${c.day.getDate()}</b></button>`).join('')+'</div>';
+    html+=`<div class="tf155-all-day" style="--tf155-count:${columns.length}"><div class="tf155-all-day-label">DUE / ALL-DAY</div>`+columns.map(c=>`<div class="tf155-all-day-cell">${c.allDay.map(e=>tf15CalEntry(e,true)).join('')}</div>`).join('')+'</div>';
     html+=`<div class="tf155-week-scroll"><div class="tf155-week-track" style="--tf155-count:${columns.length};--tf155-hours:${(endMinutes-startMinutes)/60};--tf155-slots:${(endMinutes-startMinutes)/30};--tf155-track-height:${(endMinutes-startMinutes)*minuteHeight}px"><div class="tf155-times">`;
     for(let mins=startMinutes;mins<endMinutes;mins+=30)html+=`<div class="tf155-time-label">${String(Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}</div>`;
     html+='</div>'+columns.map(c=>`<div class="tf155-day-track tf1511-slot ${c.date===today?'today':''}" data-cal-date="${c.date}">${c.blocks}</div>`).join('')+'</div></div></div>';
-    root.innerHTML=html+'<div class="tf1510-week-end-label">End of day · 00:00</div>';return;
+    root.innerHTML=html+'</div><div class="tf1510-week-end-label">End of day · 00:00</div>';restoreScroll();return;
   }
   if(tf15CalView==='day'){
     const date=localStr(tf15CalAnchor),its=tf15CalItems(date),allDay=its.filter(e=>!e.time),timed=its.filter(e=>e.time);
-    let html=`<div class="tf15cal-day-head">${esc(tf15CalAnchor.toLocaleDateString('en-SG',{weekday:'long',day:'numeric',month:'long'}))}</div><div class="tf15cal-agenda" style="padding-top:4px"><div class="tf15cal-group-head">ALL-DAY & TASK DEADLINES</div>${allDay.length?allDay.map(tf15CalAgendaRow).join(''):'<div class="tf15cal-empty-day">Nothing due on this day.</div>'}</div>`;
+    let html=`<div class="tf15cal-day-head">${esc(tf15CalAnchor.toLocaleDateString('en-SG',{weekday:'long',day:'numeric',month:'long'}))}</div><div class="tf15cal-agenda tf191-deadlines"><div class="tf15cal-group-head">ALL-DAY & TASK DEADLINES</div>${allDay.length?allDay.map(tf15CalAgendaRow).join(''):'<div class="tf15cal-empty-day">Nothing due on this day.</div>'}</div>`;
     // Position timed events by their actual start and end times, not just their starting hour.
     // The displayed rail spans 06:00–24:00; long appointments occupy their full duration.
     const railStart=6*60,railEnd=24*60,pixelsPerMinute=64/60;
@@ -9819,7 +9899,7 @@ function tf15CalendarRender(){
       }
     }
     html+=`<div class="tf158-day-scroll" aria-label="Scrollable day timetable"><div class="tf15cal-duration-grid">${htmlHours}<div class="tf15cal-time-rail tf1511-slot" data-cal-date="${date}">${eventHtml}</div></div></div>`;
-    root.innerHTML=html;return;
+    root.innerHTML=html;restoreScroll();return;
   }
   const start=tf15CalWeekStart(tf15CalAnchor),days=Array.from({length:7},(_,i)=>tf15CalAddDays(start,i));
   let html='<div class="tf15cal-agenda">';let has=false;
