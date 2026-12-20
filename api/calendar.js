@@ -47,7 +47,21 @@ function safeLink(value){try{const u=new URL(value);return u.protocol==='https:'
 function eventPayload(t){const date=t.dueDate||t.startDate;if(!validDate(date)||!t.title||String(t.title).length>1000)throw err(400,'Task needs a valid date and title.');
   return {summary:(t.done?'✓ ':'')+t.title,start:{date},end:{date:nextDay(date)},description:'Managed by TaskFlow. Open TaskFlow to edit or complete this task.',extendedProperties:{private:{taskflowOwner:UID,taskflowTask:String(t.id)}}};}
 function eventId(id){return 'tf'+hash(UID+':'+String(id)).slice(0,48);}
-export {eventPayload,eventId,validDate,nextDay,safeLink};
+function localEventPayload(e){
+  const date=e.date,endDate=e.endDate||date;
+  if(!validDate(date)||!validDate(endDate)||endDate<date||typeof e.title!=='string'||!e.title.trim()||e.title.length>1000)throw err(400,'Event needs a valid title and date range.');
+  const payload={summary:e.title.trim(),description:'Managed by TaskFlow. Edit in TaskFlow and choose Save & update Google.',extendedProperties:{private:{taskflowOwner:UID,taskflowLocalEvent:String(e.id)}}};
+  if(e.allDay===true){payload.start={date};payload.end={date:nextDay(endDate)};}
+  else{
+    const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    if(!time.test(e.time||'')||!time.test(e.endTime||'')||`${endDate}T${e.endTime}`<=`${date}T${e.time}`)throw err(400,'Timed event needs a valid start and a later end.');
+    payload.start={dateTime:date+'T'+e.time+':00+08:00',timeZone:'Asia/Singapore'};
+    payload.end={dateTime:endDate+'T'+e.endTime+':00+08:00',timeZone:'Asia/Singapore'};
+  }
+  return payload;
+}
+function localEventId(id){return 'te'+hash(UID+':event:'+String(id)).slice(0,48);}
+export {eventPayload,eventId,localEventPayload,localEventId,validDate,nextDay,safeLink};
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   const action=typeof req.query?.action==='string'?req.query.action:'';
@@ -120,18 +134,21 @@ export default async function handler(req,res){
       }))).flat();
       return res.json({events,min,max});
     }
-    if(action==='publish'){
+    if(action==='publish'||action==='publishEvent'){
       if(!record.taskCalendar)throw err(409,'Choose TaskFlow Tasks calendar first.');
-      const t=body.task;if(!t||!/^[-.a-zA-Z0-9_]{1,100}$/.test(String(t.id)))throw err(400,'Invalid task.');
-      const payload=eventPayload(t),id=eventId(t.id),path=calendarPath(record.taskCalendar);
+      const local=action==='publishEvent';
+      const t=local?body.event:body.task;
+      if(!t||!/^[-.a-zA-Z0-9_]{1,100}$/.test(String(t.id??'')))throw err(400,'Invalid item.');
+      const ownerKey=local?'taskflowLocalEvent':'taskflowTask';
+      const payload=local?localEventPayload(t):eventPayload(t),id=local?localEventId(t.id):eventId(t.id),path=calendarPath(record.taskCalendar);
       let current;try{current=await google(path+'/'+id,access);}catch(e){if(e.status!==404)throw e;}
       let e;
       if(current){
-        if(current.extendedProperties?.private?.taskflowOwner!==UID||current.extendedProperties.private.taskflowTask!==String(t.id))throw err(409,'Calendar entry is not owned by TaskFlow.');
+        if(current.extendedProperties?.private?.taskflowOwner!==UID||current.extendedProperties.private[ownerKey]!==String(t.id))throw err(409,'Calendar entry is not owned by TaskFlow.');
         if(current.status==='cancelled')throw err(409,'Calendar entry was deleted. Restore it in Google Calendar before updating.');
         e=await google(path+'/'+id,access,{method:'PATCH',headers:{'If-Match':current.etag},body:JSON.stringify(payload)});
       }else{
-        try{e=await google(path,access,{method:'POST',body:JSON.stringify({...payload,id})});}catch(e){if(e.status===409)throw err(409,'Another device published this task. Refresh and retry.');throw e;}
+        try{e=await google(path,access,{method:'POST',body:JSON.stringify({...payload,id})});}catch(e){if(e.status===409)throw err(409,'Another device published this item. Refresh and retry.');throw e;}
       }
       return res.json({eventId:e.id,link:safeLink(e.htmlLink)});
     }
